@@ -1,11 +1,11 @@
 #include "core.hpp"
 #include "searcher.hpp"
 
-TUNEABLE(opp_1, int, 77, 0, 10000, 25, 0.002);
-TUNEABLE(rbon_1, int, 103, 0, 10000, 20, 0.002);
-TUNEABLE(rbon_2, int, 99, 0, 10000, 16, 0.002);
-TUNEABLE(rbon_3, int, 729, 0, 10000, 160, 0.002);
-TUNEABLE(rbon_4, int, 167, 0, 10000, 36, 0.002);
+UNACTIVE_TUNEABLE(opp_1, int, 77, 0, 10000, 25, 0.002);
+UNACTIVE_TUNEABLE(rbon_1, int, 103, 0, 10000, 20, 0.002);
+UNACTIVE_TUNEABLE(rbon_2, int, 99, 0, 10000, 16, 0.002);
+UNACTIVE_TUNEABLE(rbon_3, int, 729, 0, 10000, 160, 0.002);
+UNACTIVE_TUNEABLE(rbon_4, int, 167, 0, 10000, 36, 0.002);
 TUNEABLE(r_1, int, 198, 0, 10000, 35, 0.002);
 TUNEABLE(r_2, int, 342, 0, 10000, 57, 0.002);
 TUNEABLE(rfp_1, int, 99, 0, 10000, 23, 0.002);
@@ -17,55 +17,55 @@ TUNEABLE(rfp_6, int, 393, 0, 10000, 68, 0.002);
 TUNEABLE(nmp_1, int, 128, -50, 10000, 21, 0.002);
 TUNEABLE(nmp_2, int, 30, -300, 10000, 5, 0.002);
 TUNEABLE(nmp_3, int, 125, 0, 10000, 22, 0.002);
-TUNEABLE(sprob_1, int, 507, 0, 10000, 90, 0.002);
+UNACTIVE_TUNEABLE(sprob_1, int, 507, 0, 10000, 90, 0.002);
 TUNEABLE(lmp_1, int, 121, 0, 1000, 17, 0.002);
-TUNEABLE(lmp_2, int, 201, 0, 1000, 40, 0.002);
-TUNEABLE(lmp_3, int, 79, 0, 1000, 15, 0.002);
-TUNEABLE(lmp_4, int, 114, 0, 1000, 32, 0.002);
-TUNEABLE(lmp_5, int, 46, 0, 1000, 12, 0.002);
-TUNEABLE(lmp_6, int, 129, 0, 1000, 30, 0.002);
-TUNEABLE(see_1, int, 54, 0, 1000, 11, 0.002);
-TUNEABLE(see_2, int, 12, 0, 100, 0.5, 0.002);
-TUNEABLE(see_3, int, 46, 0, 1000, 8, 0.002);
-TUNEABLE(see_4, int, 10, 0, 100, 0.5, 0.002);
-TUNEABLE(se_1, int, 8, 0, 100, 0.5, 0.002);
-TUNEABLE(se_2, int, 2, 0, 100, 0.5, 0.002);
-TUNEABLE(lmr_1, int, 11, 0, 23, 0.5, 0.002);
-TUNEABLE(cont_1, int, 1623, 0, 10000, 260, 0.002);
-TUNEABLE(cont_2, int, 1805, 0, 10000, 248, 0.002);
-TUNEABLE(cont_3, int, 78, 0, 1500, 14, 0.002);
-TUNEABLE(cont_4, int, 145, 0, 1500, 23, 0.002);
-TUNEABLE(cont_5, int, 54, 0, 1500, 8, 0.002);
-TUNEABLE(cont_6, int, 22, 0, 1500, 5, 0.002);
-TUNEABLE(cont_7, int, 342, 0, 3000, 67, 0.002);
-TUNEABLE(qs_fp_1, int, 2684, 0, 3000, 424, 0.002);
-TUNEABLE(qs_see_1, int, 271, 0, 1000, 54, 0.002);
-TUNEABLE(qs_p_1, int, 2169, 0, 5000, 303, 0.002);
-TUNEABLE(cthis_1, int, 4364, 0, 30000, 1077, 0.002);
-TUNEABLE(cthis_2, int, 1159, 0, 3000, 194, 0.002);
-TUNEABLE(qs_p_idx, int, 7, 0, 20, 0.5, 0.002);
-TUNEABLE(asp_1, int, 25, 0, 5000, 7, 0.002);
-TUNEABLE(asp_2, int, 65, 0, 5000, 82, 0.002);
-TUNEABLE(red_1, int, 982, 0, 10000, 175, 0.002);
-TUNEABLE(red_2, int, 1264, 0, 10000, 195, 0.002);
-TUNEABLE(red_3, int, 2146, 0, 10000, 370, 0.002);
-TUNEABLE(red_4, int, 773, 0, 10000, 156, 0.002);
-TUNEABLE(red_5, int, 2747, 0, 10000, 504, 0.002);
-TUNEABLE(red_6, int, 807, 0, 10000, 136, 0.002);
-TUNEABLE(red_7, int, 599, 0, 10000, 130, 0.002);
-TUNEABLE(red_8, int, 171, 0, 10000, 41, 0.002);
-TUNEABLE(ext_1, int, 21, 0, 10000, 4, 0.002);
-TUNEABLE(ext_2, int, 125, 0, 10000, 24, 0.002);
-TUNEABLE(ext_3, int, 17, 0, 10000, 3, 0.002);
-TUNEABLE(red_th_1, int, 2598, 0, 10000, 381, 0.002);
-TUNEABLE(red_th_2, int, 1421, 0, 10000, 233, 0.002);
-TUNEABLE(corr_1, int, 464, 0, 10000, 67, 0.002);
-TUNEABLE(corr_2, int, 282, 0, 10000, 53, 0.002);
-TUNEABLE(corr_3, int, 264, 0, 10000, 46, 0.002);
-TUNEABLE(corr_4, int, 156, 0, 10000, 35, 0.002);
-TUNEABLE(corr_5, int, 249, 0, 10000, 48, 0.002);
-TUNEABLE(corr_6, int, 870, 0, 10000, 120, 0.002);
-TUNEABLE(de_1, int, 57, 0, 10000, 11, 0.002);
+UNACTIVE_TUNEABLE(lmp_2, int, 201, 0, 1000, 40, 0.002);
+UNACTIVE_TUNEABLE(lmp_3, int, 79, 0, 1000, 15, 0.002);
+UNACTIVE_TUNEABLE(lmp_4, int, 114, 0, 1000, 32, 0.002);
+UNACTIVE_TUNEABLE(lmp_5, int, 46, 0, 1000, 12, 0.002);
+UNACTIVE_TUNEABLE(lmp_6, int, 129, 0, 1000, 30, 0.002);
+UNACTIVE_TUNEABLE(see_1, int, 54, 0, 1000, 11, 0.002);
+UNACTIVE_TUNEABLE(see_2, int, 12, 0, 100, 0.5, 0.002);
+UNACTIVE_TUNEABLE(see_3, int, 46, 0, 1000, 8, 0.002);
+UNACTIVE_TUNEABLE(see_4, int, 10, 0, 100, 0.5, 0.002);
+UNACTIVE_TUNEABLE(se_1, int, 8, 0, 100, 0.5, 0.002);
+UNACTIVE_TUNEABLE(se_2, int, 2, 0, 100, 0.5, 0.002);
+UNACTIVE_TUNEABLE(lmr_1, int, 11, 0, 23, 0.5, 0.002);
+UNACTIVE_TUNEABLE(cont_1, int, 1623, 0, 10000, 260, 0.002);
+UNACTIVE_TUNEABLE(cont_2, int, 1805, 0, 10000, 248, 0.002);
+UNACTIVE_TUNEABLE(cont_3, int, 78, 0, 1500, 14, 0.002);
+UNACTIVE_TUNEABLE(cont_4, int, 145, 0, 1500, 23, 0.002);
+UNACTIVE_TUNEABLE(cont_5, int, 54, 0, 1500, 8, 0.002);
+UNACTIVE_TUNEABLE(cont_6, int, 22, 0, 1500, 5, 0.002);
+UNACTIVE_TUNEABLE(cont_7, int, 342, 0, 3000, 67, 0.002);
+UNACTIVE_TUNEABLE(qs_fp_1, int, 2684, 0, 3000, 424, 0.002);
+UNACTIVE_TUNEABLE(qs_see_1, int, 271, 0, 1000, 54, 0.002);
+UNACTIVE_TUNEABLE(qs_p_1, int, 2169, 0, 5000, 303, 0.002);
+UNACTIVE_TUNEABLE(cthis_1, int, 4364, 0, 30000, 1077, 0.002);
+UNACTIVE_TUNEABLE(cthis_2, int, 1159, 0, 3000, 194, 0.002);
+UNACTIVE_TUNEABLE(qs_p_idx, int, 7, 0, 20, 0.5, 0.002);
+UNACTIVE_TUNEABLE(asp_1, int, 25, 0, 5000, 7, 0.002);
+UNACTIVE_TUNEABLE(asp_2, int, 65, 0, 5000, 82, 0.002);
+UNACTIVE_TUNEABLE(red_1, int, 982, 0, 10000, 175, 0.002);
+UNACTIVE_TUNEABLE(red_2, int, 1264, 0, 10000, 195, 0.002);
+UNACTIVE_TUNEABLE(red_3, int, 2146, 0, 10000, 370, 0.002);
+UNACTIVE_TUNEABLE(red_4, int, 773, 0, 10000, 156, 0.002);
+UNACTIVE_TUNEABLE(red_5, int, 2747, 0, 10000, 504, 0.002);
+UNACTIVE_TUNEABLE(red_6, int, 807, 0, 10000, 136, 0.002);
+UNACTIVE_TUNEABLE(red_7, int, 599, 0, 10000, 130, 0.002);
+UNACTIVE_TUNEABLE(red_8, int, 171, 0, 10000, 41, 0.002);
+UNACTIVE_TUNEABLE(ext_1, int, 21, 0, 10000, 4, 0.002);
+UNACTIVE_TUNEABLE(ext_2, int, 125, 0, 10000, 24, 0.002);
+UNACTIVE_TUNEABLE(ext_3, int, 17, 0, 10000, 3, 0.002);
+UNACTIVE_TUNEABLE(red_th_1, int, 2598, 0, 10000, 381, 0.002);
+UNACTIVE_TUNEABLE(red_th_2, int, 1421, 0, 10000, 233, 0.002);
+UNACTIVE_TUNEABLE(corr_1, int, 464, 0, 10000, 67, 0.002);
+UNACTIVE_TUNEABLE(corr_2, int, 282, 0, 10000, 53, 0.002);
+UNACTIVE_TUNEABLE(corr_3, int, 264, 0, 10000, 46, 0.002);
+UNACTIVE_TUNEABLE(corr_4, int, 156, 0, 10000, 35, 0.002);
+UNACTIVE_TUNEABLE(corr_5, int, 249, 0, 10000, 48, 0.002);
+UNACTIVE_TUNEABLE(corr_6, int, 870, 0, 10000, 120, 0.002);
+UNACTIVE_TUNEABLE(de_1, int, 57, 0, 10000, 11, 0.002);
 
 int nnue_evaluate(NnueBoard& pos){
     return pos.evaluate();
@@ -772,7 +772,7 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
         assert(!root_node);
         if (move_gen.tt_move == Move::NO_MOVE && move_gen.empty()){
             // If board is in check, it is checkmate
-            // if there are no legal moves and it's not check, it is stalemate so eval is 0
+            // if there are no legal moves and it's not check, it is stalemate so score is 0
             max_value = pos.inCheck() ? pos_to_root_mate_value(-MATE_VALUE, ply) : 0;
 
             if (nonsense_stage == Nonsense::TAKE_PIECES
@@ -820,7 +820,7 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
         nonpawn_corrhist[stm].apply_bonus(nonpawn_corrhist[stm].get(~stm, pos.get_nonpawn_key(~stm)), bonus);
     }
 
-    // early return without storing the eval in the TT
+    // early return without storing the score in the TT
     if (!root_node && pos.halfMoveClock() + depth >= 100)
         return max_value;
 
