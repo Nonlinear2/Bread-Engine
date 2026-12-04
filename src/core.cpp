@@ -46,13 +46,6 @@ UNACTIVE_TUNEABLE(cthis_2, int, 1159, 0, 3000, 194, 0.002);
 UNACTIVE_TUNEABLE(qs_p_idx, int, 7, 0, 20, 0.5, 0.002);
 UNACTIVE_TUNEABLE(asp_1, int, 25, 0, 5000, 7, 0.002);
 UNACTIVE_TUNEABLE(asp_2, int, 65, 0, 5000, 82, 0.002);
-// TUNEABLE(red_1, int, 982, 0, 10000, 175, 0.002);
-// TUNEABLE(red_2, int, 1264, 0, 10000, 195, 0.002);
-// TUNEABLE(red_3, int, 2146, 0, 10000, 370, 0.002);
-// TUNEABLE(red_4, int, 773, 0, 10000, 156, 0.002);
-// TUNEABLE(red_5, int, 2747, 0, 10000, 504, 0.002);
-// TUNEABLE(red_6, int, 807, 0, 10000, 136, 0.002);
-// TUNEABLE(red_7, int, 599, 0, 10000, 130, 0.002);
 UNACTIVE_TUNEABLE(red_8, int, 171, 0, 10000, 41, 0.002);
 UNACTIVE_TUNEABLE(ext_1, int, 21, 0, 10000, 4, 0.002);
 UNACTIVE_TUNEABLE(ext_2, int, 125, 0, 10000, 24, 0.002);
@@ -333,7 +326,7 @@ Move Engine::iterative_deepening(SearchLimit limit_){
 
         int asp_alpha;
         int asp_beta;
-        if (root_depth <= 6){
+        if (root_depth <= 8){
             asp_alpha = -INFINITE_VALUE;
             asp_beta = INFINITE_VALUE;
         } else {
