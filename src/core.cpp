@@ -326,7 +326,7 @@ Move Engine::iterative_deepening(SearchLimit limit_){
 
         int asp_alpha;
         int asp_beta;
-        if (root_depth <= 8){
+        if (root_depth <= 5){
             asp_alpha = -INFINITE_VALUE;
             asp_beta = INFINITE_VALUE;
         } else {
