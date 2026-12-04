@@ -342,8 +342,9 @@ Move Engine::iterative_deepening(SearchLimit limit_){
             asp_beta = std::clamp(best_move.score() + margin, -INFINITE_VALUE, INFINITE_VALUE);
         }
 
+        int asp_depth = root_depth;
         while (true){
-            negamax<true>(root_depth, asp_alpha, asp_beta, root_ss, false);
+            negamax<true>(asp_depth, asp_alpha, asp_beta, root_ss, false);
 
             if (best_move != Move::NO_MOVE && best_move != root_moves[0])
                 best_move_changes++;
@@ -358,10 +359,11 @@ Move Engine::iterative_deepening(SearchLimit limit_){
 
             if (best_move.score() <= asp_alpha){
                 asp_alpha -= asp_beta - asp_alpha;
-                asp_beta = (asp_alpha + 2*asp_beta) / 3;
-            } else if (best_move.score() >= asp_beta)
+                asp_depth = root_depth;
+            } else if (best_move.score() >= asp_beta){
                 asp_beta += asp_beta - asp_alpha;
-            else
+                asp_depth = std::max(asp_depth - 1, root_depth - 3); // avoid repeated searches without depth increments
+            } else
                 break;
 
             asp_alpha = std::clamp(asp_alpha, -INFINITE_VALUE, INFINITE_VALUE);
