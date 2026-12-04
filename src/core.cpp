@@ -356,9 +356,10 @@ Move Engine::iterative_deepening(SearchLimit limit_){
             if (interrupt_flag)
                 break;
 
-            if (best_move.score() <= asp_alpha)
+            if (best_move.score() <= asp_alpha){
                 asp_alpha -= asp_beta - asp_alpha;
-            else if (best_move.score() >= asp_beta)
+                asp_beta = (asp_alpha + asp_beta) / 2;
+            } else if (best_move.score() >= asp_beta)
                 asp_beta += asp_beta - asp_alpha;
             else
                 break;
