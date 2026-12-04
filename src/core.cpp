@@ -362,7 +362,7 @@ Move Engine::iterative_deepening(SearchLimit limit_){
                 asp_depth = root_depth;
             } else if (best_move.score() >= asp_beta){
                 asp_beta += asp_beta - asp_alpha;
-                asp_depth = std::max(asp_depth - 1, root_depth - 3); // avoid repeated searches without depth increments
+                asp_depth = std::max(asp_depth - 1, root_depth - 4); // avoid repeated searches without depth increments
             } else
                 break;
 
