@@ -1,71 +1,126 @@
 #include "core.hpp"
 #include "searcher.hpp"
 
-TUNEABLE(opp_1, int, 77, 0, 10000, 25, 0.002);
-TUNEABLE(rbon_1, int, 103, 0, 10000, 20, 0.002);
-TUNEABLE(rbon_2, int, 99, 0, 10000, 16, 0.002);
-TUNEABLE(rbon_3, int, 729, 0, 10000, 160, 0.002);
-TUNEABLE(rbon_4, int, 167, 0, 10000, 36, 0.002);
-TUNEABLE(r_1, int, 198, 0, 10000, 35, 0.002);
-TUNEABLE(r_2, int, 342, 0, 10000, 57, 0.002);
-TUNEABLE(rfp_1, int, 99, 0, 10000, 23, 0.002);
-TUNEABLE(rfp_2, int, 18, 0, 10000, 7, 0.002);
-TUNEABLE(rfp_3, int, 36, 0, 10000, 7, 0.002);
-TUNEABLE(rfp_4, int, 74, -100, 10000, 14, 0.002);
-TUNEABLE(rfp_5, int, 31, 0, 10000, 6, 0.002);
-TUNEABLE(rfp_6, int, 393, 0, 10000, 68, 0.002);
-TUNEABLE(nmp_1, int, 128, -50, 10000, 21, 0.002);
-TUNEABLE(nmp_2, int, 30, -300, 10000, 5, 0.002);
-TUNEABLE(nmp_3, int, 125, 0, 10000, 22, 0.002);
-TUNEABLE(sprob_1, int, 507, 0, 10000, 90, 0.002);
-TUNEABLE(lmp_1, int, 121, 0, 1000, 17, 0.002);
-TUNEABLE(lmp_2, int, 201, 0, 1000, 40, 0.002);
-TUNEABLE(lmp_3, int, 79, 0, 1000, 15, 0.002);
-TUNEABLE(lmp_4, int, 114, 0, 1000, 32, 0.002);
-TUNEABLE(lmp_5, int, 46, 0, 1000, 12, 0.002);
-TUNEABLE(lmp_6, int, 129, 0, 1000, 30, 0.002);
-TUNEABLE(see_1, int, 54, 0, 1000, 11, 0.002);
-TUNEABLE(see_2, int, 12, 0, 100, 0.5, 0.002);
-TUNEABLE(see_3, int, 46, 0, 1000, 8, 0.002);
-TUNEABLE(see_4, int, 10, 0, 100, 0.5, 0.002);
-TUNEABLE(se_1, int, 8, 0, 100, 0.5, 0.002);
-TUNEABLE(se_2, int, 2, 0, 100, 0.5, 0.002);
-TUNEABLE(lmr_1, int, 11, 0, 23, 0.5, 0.002);
-TUNEABLE(cont_1, int, 1623, 0, 10000, 260, 0.002);
-TUNEABLE(cont_2, int, 1805, 0, 10000, 248, 0.002);
-TUNEABLE(cont_3, int, 78, 0, 1500, 14, 0.002);
-TUNEABLE(cont_4, int, 145, 0, 1500, 23, 0.002);
-TUNEABLE(cont_5, int, 54, 0, 1500, 8, 0.002);
-TUNEABLE(cont_6, int, 22, 0, 1500, 5, 0.002);
-TUNEABLE(cont_7, int, 342, 0, 3000, 67, 0.002);
-TUNEABLE(qs_fp_1, int, 2684, 0, 3000, 424, 0.002);
-TUNEABLE(qs_see_1, int, 271, 0, 1000, 54, 0.002);
-TUNEABLE(qs_p_1, int, 2169, 0, 5000, 303, 0.002);
-TUNEABLE(cthis_1, int, 4364, 0, 30000, 1077, 0.002);
-TUNEABLE(cthis_2, int, 1159, 0, 3000, 194, 0.002);
-TUNEABLE(qs_p_idx, int, 7, 0, 20, 0.5, 0.002);
-TUNEABLE(asp_1, int, 25, 0, 5000, 7, 0.002);
-TUNEABLE(asp_2, int, 65, 0, 5000, 82, 0.002);
-TUNEABLE(red_1, int, 982, 0, 10000, 175, 0.002);
-TUNEABLE(red_2, int, 1264, 0, 10000, 195, 0.002);
-TUNEABLE(red_3, int, 2146, 0, 10000, 370, 0.002);
-TUNEABLE(red_4, int, 773, 0, 10000, 156, 0.002);
-TUNEABLE(red_5, int, 2747, 0, 10000, 504, 0.002);
-TUNEABLE(red_6, int, 807, 0, 10000, 136, 0.002);
-TUNEABLE(red_7, int, 599, 0, 10000, 130, 0.002);
-TUNEABLE(red_8, int, 171, 0, 10000, 41, 0.002);
-TUNEABLE(ext_1, int, 21, 0, 10000, 4, 0.002);
-TUNEABLE(ext_2, int, 125, 0, 10000, 24, 0.002);
-TUNEABLE(ext_3, int, 17, 0, 10000, 3, 0.002);
-TUNEABLE(red_th_1, int, 2598, 0, 10000, 381, 0.002);
-TUNEABLE(red_th_2, int, 1421, 0, 10000, 233, 0.002);
-TUNEABLE(corr_1, int, 464, 0, 10000, 67, 0.002);
-TUNEABLE(corr_2, int, 282, 0, 10000, 53, 0.002);
-TUNEABLE(corr_3, int, 264, 0, 10000, 46, 0.002);
-TUNEABLE(corr_4, int, 156, 0, 10000, 35, 0.002);
-TUNEABLE(corr_5, int, 249, 0, 10000, 48, 0.002);
-TUNEABLE(corr_6, int, 870, 0, 10000, 120, 0.002);
-TUNEABLE(de_1, int, 57, 0, 10000, 11, 0.002);
+UNACTIVE_TUNEABLE(opp_1, int, 77, 0, 10000, 25, 0.002);
+UNACTIVE_TUNEABLE(rbon_1, int, 103, 0, 10000, 20, 0.002);
+UNACTIVE_TUNEABLE(rbon_2, int, 99, 0, 10000, 16, 0.002);
+UNACTIVE_TUNEABLE(rbon_3, int, 729, 0, 10000, 160, 0.002);
+UNACTIVE_TUNEABLE(rbon_4, int, 167, 0, 10000, 36, 0.002);
+UNACTIVE_TUNEABLE(r_1, int, 198, 0, 10000, 35, 0.002);
+UNACTIVE_TUNEABLE(r_2, int, 342, 0, 10000, 57, 0.002);
+UNACTIVE_TUNEABLE(rfp_1, int, 99, 0, 10000, 23, 0.002);
+UNACTIVE_TUNEABLE(rfp_2, int, 18, 0, 10000, 7, 0.002);
+UNACTIVE_TUNEABLE(rfp_3, int, 36, 0, 10000, 7, 0.002);
+UNACTIVE_TUNEABLE(rfp_4, int, 74, -100, 10000, 14, 0.002);
+UNACTIVE_TUNEABLE(rfp_5, int, 31, 0, 10000, 6, 0.002);
+UNACTIVE_TUNEABLE(rfp_6, int, 393, 0, 10000, 68, 0.002);
+UNACTIVE_TUNEABLE(nmp_1, int, 128, -50, 10000, 21, 0.002);
+UNACTIVE_TUNEABLE(nmp_2, int, 30, -300, 10000, 5, 0.002);
+UNACTIVE_TUNEABLE(nmp_3, int, 125, 0, 10000, 22, 0.002);
+UNACTIVE_TUNEABLE(sprob_1, int, 507, 0, 10000, 90, 0.002);
+UNACTIVE_TUNEABLE(lmp_1, int, 121, 0, 1000, 17, 0.002);
+UNACTIVE_TUNEABLE(lmp_2, int, 201, 0, 1000, 40, 0.002);
+UNACTIVE_TUNEABLE(lmp_3, int, 79, 0, 1000, 15, 0.002);
+UNACTIVE_TUNEABLE(lmp_4, int, 114, 0, 1000, 32, 0.002);
+UNACTIVE_TUNEABLE(lmp_5, int, 46, 0, 1000, 12, 0.002);
+UNACTIVE_TUNEABLE(lmp_6, int, 129, 0, 1000, 30, 0.002);
+UNACTIVE_TUNEABLE(see_1, int, 54, 0, 1000, 11, 0.002);
+UNACTIVE_TUNEABLE(see_2, int, 12, 0, 100, 0.5, 0.002);
+UNACTIVE_TUNEABLE(see_3, int, 46, 0, 1000, 8, 0.002);
+UNACTIVE_TUNEABLE(see_4, int, 10, 0, 100, 0.5, 0.002);
+UNACTIVE_TUNEABLE(se_1, int, 8, 0, 100, 0.5, 0.002);
+UNACTIVE_TUNEABLE(se_2, int, 2, 0, 100, 0.5, 0.002);
+UNACTIVE_TUNEABLE(lmr_1, int, 11, 0, 23, 0.5, 0.002);
+UNACTIVE_TUNEABLE(cont_1, int, 1623, 0, 10000, 260, 0.002);
+UNACTIVE_TUNEABLE(cont_2, int, 1805, 0, 10000, 248, 0.002);
+UNACTIVE_TUNEABLE(cont_3, int, 78, 0, 1500, 14, 0.002);
+UNACTIVE_TUNEABLE(cont_4, int, 145, 0, 1500, 23, 0.002);
+UNACTIVE_TUNEABLE(cont_5, int, 54, 0, 1500, 8, 0.002);
+UNACTIVE_TUNEABLE(cont_6, int, 22, 0, 1500, 5, 0.002);
+UNACTIVE_TUNEABLE(cont_7, int, 342, 0, 3000, 67, 0.002);
+UNACTIVE_TUNEABLE(qs_fp_1, int, 2684, 0, 3000, 424, 0.002);
+UNACTIVE_TUNEABLE(qs_see_1, int, 271, 0, 1000, 54, 0.002);
+UNACTIVE_TUNEABLE(qs_p_1, int, 2169, 0, 5000, 303, 0.002);
+UNACTIVE_TUNEABLE(cthis_1, int, 4364, 0, 30000, 1077, 0.002);
+UNACTIVE_TUNEABLE(cthis_2, int, 1159, 0, 3000, 194, 0.002);
+UNACTIVE_TUNEABLE(qs_p_idx, int, 7, 0, 20, 0.5, 0.002);
+UNACTIVE_TUNEABLE(asp_1, int, 25, 0, 5000, 7, 0.002);
+UNACTIVE_TUNEABLE(asp_2, int, 65, 0, 5000, 82, 0.002);
+// TUNEABLE(red_1, int, 982, 0, 10000, 175, 0.002);
+// TUNEABLE(red_2, int, 1264, 0, 10000, 195, 0.002);
+// TUNEABLE(red_3, int, 2146, 0, 10000, 370, 0.002);
+// TUNEABLE(red_4, int, 773, 0, 10000, 156, 0.002);
+// TUNEABLE(red_5, int, 2747, 0, 10000, 504, 0.002);
+// TUNEABLE(red_6, int, 807, 0, 10000, 136, 0.002);
+// TUNEABLE(red_7, int, 599, 0, 10000, 130, 0.002);
+UNACTIVE_TUNEABLE(red_8, int, 171, 0, 10000, 41, 0.002);
+UNACTIVE_TUNEABLE(ext_1, int, 21, 0, 10000, 4, 0.002);
+UNACTIVE_TUNEABLE(ext_2, int, 125, 0, 10000, 24, 0.002);
+UNACTIVE_TUNEABLE(ext_3, int, 17, 0, 10000, 3, 0.002);
+UNACTIVE_TUNEABLE(red_th_1, int, 2598, 0, 10000, 381, 0.002);
+UNACTIVE_TUNEABLE(red_th_2, int, 1421, 0, 10000, 233, 0.002);
+UNACTIVE_TUNEABLE(corr_1, int, 464, 0, 10000, 67, 0.002);
+UNACTIVE_TUNEABLE(corr_2, int, 282, 0, 10000, 53, 0.002);
+UNACTIVE_TUNEABLE(corr_3, int, 264, 0, 10000, 46, 0.002);
+UNACTIVE_TUNEABLE(corr_4, int, 156, 0, 10000, 35, 0.002);
+UNACTIVE_TUNEABLE(corr_5, int, 249, 0, 10000, 48, 0.002);
+UNACTIVE_TUNEABLE(corr_6, int, 870, 0, 10000, 120, 0.002);
+UNACTIVE_TUNEABLE(de_1, int, 57, 0, 10000, 11, 0.002);
+
+constexpr std::array<int, LMR_TABLE_SIZE> get_lmr_table(){
+    return {
+        164, -865, -1492, -2103, -17, -856, -1321, -2251, 90, -1035, -1221, -2307, 2136, 1289, 702, -112, 100, 
+        -1131, -1255, -2095, -135, -1084, -1166, -2380, 791, -101, -384, -1461, 2996, 2074, 1665, 814, 2839, 1829, 
+        1453, 486, 2984, 1682, 1534, 362, 2744, 1751, 1760, 669, 5077, 3903, 3698, 2577, 2665, 1819, 1695, 573, 2663, 
+        1657, 1389, 548, 3491, 2366, 2134, 1084, 5602, 4651, 4304, 3319, 146, -1041, -1419, -2156, 24, -892, -1139, 
+        -2314, 68, -804, -1450, -2217, 2110, 1047, 807, -189, -53, -1099, -1250, -2305, 82, -1008, -1376, -2256, 773, 
+        -238, -636, -1509, 2935, 2065, 1819, 922, 2794, 1807, 1425, 648, 2830, 1924, 1506, 530, 2717, 1888, 1672, 586, 
+        4803, 3926, 3512, 2412, 2912, 1761, 1204, 482, 2832, 1781, 1309, 657, 3565, 2581, 2164, 1219, 5578, 4904, 4144, 
+        3417, -150, -1085, -1281, -2450, -67, -931, -1351, -2183, -40, -721, -1179, -2232, 2268, 959, 905, 69, -97, -894, 
+        -1178, -2256, 55, -826, -1213, -2245, 779, -2, -631, -1494, 3031, 1994, 1628, 560, 2768, 1930, 1571, 472, 2644, 
+        1899, 1389, 389, 2745, 1827, 1347, 606, 4852, 3964, 3597, 2574, 2877, 1699, 1553, 360, 2835, 1825, 1374, 396, 3676, 
+        2454, 2410, 1315, 5666, 4538, 4419, 3400, 909, -194, -367, -1454, 921, -33, -360, -1305, 642, -14, -395, -1415, 3025, 
+        2032, 1694, 717, 716, 26, -563, -1561, 699, -215, -445, -1310, 1831, 672, 170, -805, 3888, 2633, 2578, 1472, 3609, 
+        2669, 2347, 1354, 3674, 2720, 2235, 1417, 3678, 2459, 2329, 1224, 5562, 4896, 4579, 3599, 3315, 2520, 2363, 1302, 
+        3691, 2675, 2257, 1355, 4324, 3370, 3192, 2199, 6409, 5461, 5294, 4256, 104, -895, -1251, -2295, -104, -1055, -1262, 
+        -2164, -118, -1179, -1279, -2236, 2033, 1025, 954, -10, -111, -1096, -1180, -2345, -45, -934, -1128, -2125, 724, -480, 
+        -570, -1634, 2858, 1697, 1522, 411, 2677, 1715, 1458, 382, 2793, 1659, 1592, 439, 2842, 1949, 1375, 626, 4888, 3932, 3750, 
+        2661, 2679, 1942, 1578, 525, 2836, 1711, 1435, 487, 3698, 2737, 2379, 1440, 5704, 4684, 4371, 3430, 119, -1126, -1216, -2456, 
+        90, -895, -1260, -2105, 67, -934, -1259, -2171, 2274, 1257, 626, 62, -104, -743, -1281, -2245, 170, -1252, -1315, -2287, 688, 
+        -172, -600, -1519, 2902, 1880, 1894, 548, 2826, 1664, 1465, 553, 2799, 1596, 1631, 511, 2821, 1519, 1578, 542, 4932, 3805, 3640, 
+        2584, 2817, 1580, 1411, 575, 2761, 1922, 1325, 597, 3459, 2342, 2282, 1240, 5733, 4849, 4194, 3495, 88, -946, -1137, -2395, 143, 
+        -955, -1205, -2159, 111, -1008, -1351, -2269, 2193, 1121, 1020, 87, -97, -905, -1379, -2283, -236, -1134, -1245, -2232, 859, -77, 
+        -634, -1308, 3255, 2104, 1457, 991, 2746, 1857, 1596, 443, 2467, 1884, 1358, 562, 2717, 1782, 1430, 260, 4612, 3864, 3650, 2934, 2750, 
+        1889, 1647, 791, 2630, 1651, 1490, 618, 3531, 2624, 2103, 1323, 5893, 4661, 4383, 3337, 832, -102, -461, -1389, 825, -283, -443, -1493, 
+        1039, -1, -510, -1309, 3049, 1991, 1964, 781, 973, -343, -438, -1619, 674, -159, -523, -1414, 1328, 664, 604, -472, 3812, 2618, 2482, 1411, 
+        3599, 2578, 2110, 1256, 3509, 2622, 2215, 1334, 3579, 2368, 2207, 1305, 5762, 4720, 4549, 3473, 3433, 2553, 2430, 1265, 3627, 2634, 2227, 
+        1139, 4364, 3468, 2935, 2112, 6451, 5604, 5105, 4176, 9, -1223, -1100, -2061, 149, -773, -1190, -2233, 141, -780, -1327, -2400, 2300, 1209, 
+        766, 99, 74, -990, -1231, -2312, -123, -1060, -1172, -2350, 813, -23, -627, -1383, 2937, 1935, 1690, 593, 2660, 1704, 1387, 565, 2641, 1573, 
+        1473, 343, 2835, 1742, 1424, 513, 4880, 4014, 3685, 2632, 2671, 1944, 1375, 282, 3033, 1693, 1555, 618, 3662, 2734, 2437, 1312, 5748, 4876, 
+        4160, 3451, 172, -987, -1416, -2331, -42, -725, -1293, -2244, 18, -974, -1352, -2338, 2118, 1283, 579, -103, -16, -1018, -1166, -2200, 24, 
+        -797, -1025, -2224, 715, 34, -401, -1227, 2983, 1989, 1922, 896, 2748, 1765, 1453, 409, 2794, 1972, 1548, 455, 2867, 1718, 1500, 544, 4944, 
+        3720, 3587, 2516, 2494, 1835, 1176, 487, 2613, 1639, 1471, 491, 3442, 2432, 2131, 1153, 5640, 4692, 4450, 3243, -193, -947, -1505, -2161, 134, 
+        -1136, -1111, -2201, -164, -963, -1477, -2168, 2021, 1141, 1028, -47, 51, -1039, -1292, -2332, -223, -1043, -1283, -2130, 766, -369, -484, -1622, 
+        2936, 1928, 1567, 690, 2952, 1697, 1650, 548, 2499, 1804, 1520, 665, 2582, 1905, 1536, 531, 4887, 3812, 3555, 2647, 2887, 1787, 1534, 427, 2639, 
+        1820, 1482, 691, 3599, 2617, 2219, 1292, 5581, 4627, 4415, 3337, 730, -341, -495, -1618, 842, -327, -551, -1326, 729, -343, -506, -1501, 2891, 
+        2045, 1617, 544, 795, -345, -308, -1536, 703, -363, -565, -1299, 1565, 594, 196, -659, 3819, 2543, 2715, 1343, 3525, 2799, 2129, 1196, 3318, 
+        2454, 2258, 1283, 3466, 2475, 2217, 1228, 5746, 4589, 4490, 3262, 3432, 2506, 2239, 1118, 3579, 2741, 2315, 1347, 4245, 3414, 3016, 2087, 6419, 
+        5485, 5023, 4180, 716, -344, -361, -1642, 675, -345, -519, -1654, 492, -238, -432, -1497, 2918, 1841, 1542, 450, 671, -554, -719, -1663, 481, 
+        -335, -727, -1706, 1544, 143, 191, -922, 3673, 2509, 2136, 937, 3342, 2459, 1873, 1042, 3193, 2397, 2238, 1051, 3182, 2312, 2127, 1186, 5432, 
+        4603, 4294, 3188, 3268, 2423, 2272, 1087, 3137, 2463, 2058, 983, 4203, 3239, 3066, 1994, 6280, 5349, 5009, 4007, 734, -359, -860, -1553, 651, 
+        -347, -447, -1548, 386, -468, -507, -1499, 2809, 1813, 1415, 602, 688, -300, -620, -1484, 587, -367, -732, -1558, 1333, 546, 18, -892, 3467, 
+        2583, 2303, 1247, 3190, 2296, 2058, 1077, 3592, 2469, 2049, 979, 3203, 2441, 2039, 984, 5447, 4864, 4139, 3185, 3328, 2395, 2041, 1275, 3409, 
+        2423, 2082, 1144, 4225, 3084, 2851, 1850, 6411, 5217, 5105, 3907, 504, -278, -516, -1464, 659, -286, -647, -1501, 726, -376, -285, -1675, 2763, 
+        1756, 1305, 393, 703, -358, -632, -1661, 757, -450, -716, -1579, 1484, 380, 283, -987, 3561, 2698, 2149, 1347, 3377, 2311, 2104, 1055, 3569, 2427, 
+        2334, 1015, 3333, 2598, 2055, 1253, 5466, 4505, 3986, 3172, 3300, 2250, 2061, 1062, 3267, 2252, 2046, 1181, 4231, 3105, 2757, 2028, 6285, 5257, 4865, 
+        3944, 1294, 262, 199, -806, 1464, 481, 192, -648, 1476, 378, 230, -687, 3393, 2552, 2359, 1252, 1482, 435, 216, -915, 1408, 294, 247, -626, 2187, 1086, 
+        1098, -58, 4389, 3497, 3017, 2213, 4265, 3258, 2732, 1895, 4297, 3252, 2947, 1607, 3972, 3161, 2900, 1987, 6290, 5363, 5162, 4159, 4094, 2964, 2857, 
+        1902, 4007, 2990, 3036, 1986, 4907, 4028, 3638, 2737, 7183, 5898, 5894, 4546
+    };
+}
+
+TUNEABLE_ARRAY(lmr_table, LMR_TABLE_SIZE, get_lmr_table,
+               -8000, 15000, 300, 0.002)
 
 int nnue_evaluate(NnueBoard& pos){
     return pos.evaluate();
@@ -84,7 +139,6 @@ Engine::Engine(bool is_main_thread, TranspositionTable& tt, WorkerPool& worker_p
       tt(tt),
       worker_pool(worker_pool) {};
 
-      
 int Engine::get_corrhist(Color color){
     return (corr_1 * pawn_corrhist.get(color, pos.get_pawn_key()) 
            + corr_2 * minor_corrhist.get(color, pos.get_minor_key())
@@ -97,7 +151,7 @@ int Engine::get_corrhist(Color color){
 bool Engine::update_interrupt_flag(){
     switch (limit.load().type){
         case LimitType::Time:
-            if (timer.elapsed() >= limit.load().value)
+            if (timer.elapsed() >= limit.load().soft_value)
                 interrupt_flag = true;
             break;
         case LimitType::Nodes:
@@ -302,8 +356,15 @@ Move Engine::iterative_deepening(SearchLimit limit_){
             if (interrupt_flag)
                 break;
 
-            if (best_move.score() <= asp_alpha)
+            if (best_move.score() <= asp_alpha){
                 asp_alpha -= asp_beta - asp_alpha;
+
+                auto curr_limit = limit.load();
+                if (curr_limit.type == LimitType::Time){
+                    curr_limit.soft_value = 6 * curr_limit.soft_value / 5;
+                    limit.store(curr_limit);
+                }
+            }
             else if (best_move.score() >= asp_beta)
                 asp_beta += asp_beta - asp_alpha;
             else
@@ -344,9 +405,15 @@ Move Engine::iterative_deepening(SearchLimit limit_){
             || is_mate(best_move.score())
             || root_depth >= ENGINE_MAX_DEPTH
             || (limit.load().type == LimitType::Depth && root_depth == limit.load().value)
-            || (limit.load().type == LimitType::Nodes && nodes >= limit.load().value)
-            || (limit.load().type == LimitType::Time && best_move_changes < 1 && timer.elapsed() > 2*limit.load().value / 3))
+            || (limit.load().type == LimitType::Nodes && nodes >= limit.load().value))
             break;
+        
+        if (limit.load().type == LimitType::Time){
+            if (best_move_changes < 1 && timer.elapsed() > 2*limit.load().value / 3)
+                break;
+            if (timer.elapsed() > 3*limit.load().value / 2)
+                break;
+        }
     }
 
     if (is_nonsense){
@@ -692,15 +759,20 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
         new_depth -= depth > 5 && !is_hit; // IIR
         new_depth = std::min(new_depth, ENGINE_MAX_DEPTH);
 
-        int reduction = 0;
+        uint32_t state = 0;
+        state |= gives_check;
+        state |= transposition.ttpv << 1;
+        state |= (move_gen.index() > 2) << 2;
+        state |= (!is_capture) << 3;
+        state |= tt_capture << 4;
+        state |= (move_gen.index() > lmr_1) << 5;
+        state |= cutnode << 6;
+        state |= (depth > 5) << 7;
+        state |= (depth > 3) << 8;
+        state |= (!improving) << 9;
+        
+        int reduction = lmr_table[state];
 
-        reduction -= red_1 * (gives_check);
-        reduction -= red_2 * (transposition.ttpv);
-        reduction += red_3 * (move_gen.index() > 2 && !is_capture);
-        reduction += red_4 * (tt_capture && !is_capture);
-        reduction += red_5 * (move_gen.index() > lmr_1);
-        reduction += red_6 * (cutnode && depth > 5);
-        reduction += red_7 * (depth > 3 && !improving);
         reduction += red_8 * red_history.get(depth, ~pos.sideToMove(), move.to()) / 4096;
 
         int reduced_depth = std::min(new_depth - reduction / 1024, ENGINE_MAX_DEPTH);
