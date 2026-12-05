@@ -1,66 +1,71 @@
 #include "core.hpp"
 #include "searcher.hpp"
 
-TUNEABLE(opp_1, int, 127, 0, 10000, 30, 0.002);
-TUNEABLE(r_1, int, 177, 0, 10000, 30, 0.002);
-TUNEABLE(r_2, int, 286, 0, 10000, 55, 0.002);
-TUNEABLE(rfp_1, int, 117, 0, 10000, 20, 0.002);
-TUNEABLE(rfp_2, int, 37, 0, 10000, 7, 0.002);
-TUNEABLE(rfp_3, int, 35, 0, 10000, 7, 0.002);
-TUNEABLE(rfp_4, int, 69, -100, 10000, 10, 0.002);
+TUNEABLE(opp_1, int, 77, 0, 10000, 25, 0.002);
+TUNEABLE(rbon_1, int, 103, 0, 10000, 20, 0.002);
+TUNEABLE(rbon_2, int, 99, 0, 10000, 16, 0.002);
+TUNEABLE(rbon_3, int, 729, 0, 10000, 160, 0.002);
+TUNEABLE(rbon_4, int, 167, 0, 10000, 36, 0.002);
+TUNEABLE(r_1, int, 198, 0, 10000, 35, 0.002);
+TUNEABLE(r_2, int, 342, 0, 10000, 57, 0.002);
+TUNEABLE(rfp_1, int, 99, 0, 10000, 23, 0.002);
+TUNEABLE(rfp_2, int, 18, 0, 10000, 7, 0.002);
+TUNEABLE(rfp_3, int, 36, 0, 10000, 7, 0.002);
+TUNEABLE(rfp_4, int, 74, -100, 10000, 14, 0.002);
 TUNEABLE(rfp_5, int, 31, 0, 10000, 6, 0.002);
-TUNEABLE(rfp_6, int, 339, 0, 10000, 70, 0.002);
-TUNEABLE(nmp_1, int, 104, -50, 10000, 15, 0.002);
-TUNEABLE(nmp_2, int, 27, -300, 10000, 5, 0.002);
-TUNEABLE(nmp_3, int, 109, 0, 10000, 30, 0.002);
-TUNEABLE(sprob_1, int, 450, 0, 10000, 80, 0.002);
-TUNEABLE(lmp_1, int, 84, 0, 1000, 15, 0.002);
-TUNEABLE(lmp_2, int, 198, 0, 1000, 40, 0.002);
-TUNEABLE(lmp_3, int, 75, 0, 1000, 17, 0.002);
-TUNEABLE(lmp_4, int, 162, 0, 1000, 40, 0.002);
-TUNEABLE(lmp_5, int, 60, 0, 1000, 20, 0.002);
-TUNEABLE(lmp_6, int, 150, 0, 1000, 30, 0.002);
-TUNEABLE(see_1, int, 55, 0, 1000, 20, 0.002);
-TUNEABLE(see_2, int, 11, 0, 100, 0.5, 0.002);
-TUNEABLE(see_3, int, 39, 0, 1000, 20, 0.002);
+TUNEABLE(rfp_6, int, 393, 0, 10000, 68, 0.002);
+TUNEABLE(nmp_1, int, 128, -50, 10000, 21, 0.002);
+TUNEABLE(nmp_2, int, 30, -300, 10000, 5, 0.002);
+TUNEABLE(nmp_3, int, 125, 0, 10000, 22, 0.002);
+TUNEABLE(sprob_1, int, 507, 0, 10000, 90, 0.002);
+TUNEABLE(lmp_1, int, 121, 0, 1000, 17, 0.002);
+TUNEABLE(lmp_2, int, 201, 0, 1000, 40, 0.002);
+TUNEABLE(lmp_3, int, 79, 0, 1000, 15, 0.002);
+TUNEABLE(lmp_4, int, 114, 0, 1000, 32, 0.002);
+TUNEABLE(lmp_5, int, 46, 0, 1000, 12, 0.002);
+TUNEABLE(lmp_6, int, 129, 0, 1000, 30, 0.002);
+TUNEABLE(see_1, int, 54, 0, 1000, 11, 0.002);
+TUNEABLE(see_2, int, 12, 0, 100, 0.5, 0.002);
+TUNEABLE(see_3, int, 46, 0, 1000, 8, 0.002);
 TUNEABLE(see_4, int, 10, 0, 100, 0.5, 0.002);
 TUNEABLE(se_1, int, 8, 0, 100, 0.5, 0.002);
 TUNEABLE(se_2, int, 2, 0, 100, 0.5, 0.002);
-TUNEABLE(lmr_1, int, 10, 0, 23, 0.5, 0.002);
-TUNEABLE(cont_1, int, 1299, 0, 10000, 200, 0.002);
-TUNEABLE(cont_2, int, 1241, 0, 10000, 200, 0.002);
-TUNEABLE(cont_3, int, 71, 0, 1500, 20, 0.002);
-TUNEABLE(cont_4, int, 114, 0, 1500, 20, 0.002);
-TUNEABLE(cont_5, int, 41, 0, 1500, 6, 0.002);
-TUNEABLE(cont_6, int, 27, 0, 1500, 6, 0.002);
-TUNEABLE(cont_7, int, 333, 0, 3000, 50, 0.002);
-TUNEABLE(qs_fp_1, int, 2122, 0, 3000, 400, 0.002);
-TUNEABLE(qs_see_1, int, 270, 0, 1000, 70, 0.002);
-TUNEABLE(qs_p_1, int, 1514, 0, 5000, 200, 0.002);
-TUNEABLE(cthis_1, int, 5383, 0, 30000, 1500, 0.002);
-TUNEABLE(cthis_2, int, 970, 0, 3000, 150, 0.002);
+TUNEABLE(lmr_1, int, 11, 0, 23, 0.5, 0.002);
+TUNEABLE(cont_1, int, 1623, 0, 10000, 260, 0.002);
+TUNEABLE(cont_2, int, 1805, 0, 10000, 248, 0.002);
+TUNEABLE(cont_3, int, 78, 0, 1500, 14, 0.002);
+TUNEABLE(cont_4, int, 145, 0, 1500, 23, 0.002);
+TUNEABLE(cont_5, int, 54, 0, 1500, 8, 0.002);
+TUNEABLE(cont_6, int, 22, 0, 1500, 5, 0.002);
+TUNEABLE(cont_7, int, 342, 0, 3000, 67, 0.002);
+TUNEABLE(qs_fp_1, int, 2684, 0, 3000, 424, 0.002);
+TUNEABLE(qs_see_1, int, 271, 0, 1000, 54, 0.002);
+TUNEABLE(qs_p_1, int, 2169, 0, 5000, 303, 0.002);
+TUNEABLE(cthis_1, int, 4364, 0, 30000, 1077, 0.002);
+TUNEABLE(cthis_2, int, 1159, 0, 3000, 194, 0.002);
 TUNEABLE(qs_p_idx, int, 7, 0, 20, 0.5, 0.002);
-TUNEABLE(asp_1, int, 37, 0, 5000, 15, 0.002);
-TUNEABLE(asp_2, int, 409, 0, 5000, 80, 0.002);
-TUNEABLE(red_1, int, 875, 0, 10000, 200, 0.002);
-TUNEABLE(red_2, int, 974, 0, 10000, 200, 0.002);
-TUNEABLE(red_3, int, 1849, 0, 10000, 300, 0.002);
-TUNEABLE(red_4, int, 781, 0, 10000, 150, 0.002);
-TUNEABLE(red_5, int, 2520, 0, 10000, 300, 0.002);
-TUNEABLE(red_6, int, 681, 0, 10000, 120, 0.002);
-TUNEABLE(red_7, int, 652, 0, 10000, 180, 0.002);
-TUNEABLE(ext_1, int, 18, 0, 10000, 5, 0.002);
-TUNEABLE(ext_2, int, 119, 0, 10000, 16, 0.002);
-TUNEABLE(ext_3, int, 16, 0, 10000, 3, 0.002);
-TUNEABLE(red_th_1, int, 1906, 0, 10000, 320, 0.002);
-TUNEABLE(red_th_2, int, 1167, 0, 10000, 450, 0.002);
-TUNEABLE(corr_1, int, 334, 0, 10000, 60, 0.002);
-TUNEABLE(corr_2, int, 267, 0, 10000, 45, 0.002);
-TUNEABLE(corr_3, int, 229, 0, 10000, 40, 0.002);
-TUNEABLE(corr_4, int, 176, 0, 10000, 40, 0.002);
-TUNEABLE(corr_5, int, 239, 0, 10000, 40, 0.002);
-TUNEABLE(corr_6, int, 602, 0, 10000, 130, 0.002);
-TUNEABLE(de_1, int, 56, 0, 10000, 15, 0.002);
+TUNEABLE(asp_1, int, 25, 0, 5000, 7, 0.002);
+TUNEABLE(asp_2, int, 65, 0, 5000, 82, 0.002);
+TUNEABLE(red_1, int, 982, 0, 10000, 175, 0.002);
+TUNEABLE(red_2, int, 1264, 0, 10000, 195, 0.002);
+TUNEABLE(red_3, int, 2146, 0, 10000, 370, 0.002);
+TUNEABLE(red_4, int, 773, 0, 10000, 156, 0.002);
+TUNEABLE(red_5, int, 2747, 0, 10000, 504, 0.002);
+TUNEABLE(red_6, int, 807, 0, 10000, 136, 0.002);
+TUNEABLE(red_7, int, 599, 0, 10000, 130, 0.002);
+TUNEABLE(red_8, int, 171, 0, 10000, 41, 0.002);
+TUNEABLE(ext_1, int, 21, 0, 10000, 4, 0.002);
+TUNEABLE(ext_2, int, 125, 0, 10000, 24, 0.002);
+TUNEABLE(ext_3, int, 17, 0, 10000, 3, 0.002);
+TUNEABLE(red_th_1, int, 2598, 0, 10000, 381, 0.002);
+TUNEABLE(red_th_2, int, 1421, 0, 10000, 233, 0.002);
+TUNEABLE(corr_1, int, 464, 0, 10000, 67, 0.002);
+TUNEABLE(corr_2, int, 282, 0, 10000, 53, 0.002);
+TUNEABLE(corr_3, int, 264, 0, 10000, 46, 0.002);
+TUNEABLE(corr_4, int, 156, 0, 10000, 35, 0.002);
+TUNEABLE(corr_5, int, 249, 0, 10000, 48, 0.002);
+TUNEABLE(corr_6, int, 870, 0, 10000, 120, 0.002);
+TUNEABLE(de_1, int, 57, 0, 10000, 11, 0.002);
 
 int nnue_evaluate(NnueBoard& pos){
     return pos.evaluate();
@@ -443,6 +448,7 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
 
     const int initial_alpha = alpha;
     uint64_t zobrist_hash = pos.hash();
+    ss->depth = depth;
 
     SortedMoveGen move_gen = SortedMoveGen<GenType::NORMAL>(
         root_node ? &root_moves : NULL, prev_piece, prev_to, prev_piece2, prev_to2, pos, depth,
@@ -471,7 +477,9 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
         transposition.value = pos_to_root_mate_value(transposition.value, ply);
     
     chess::Move excluded_move = ss->excluded_move;
-    if (!root_node && !pv && transposition.depth >= depth && excluded_move == Move::NO_MOVE){
+    if (!root_node && !pv && transposition.depth > depth - (transposition.value <= beta)
+        && excluded_move == Move::NO_MOVE){
+
         switch (transposition.flag){
             case TFlag::EXACT:
                 return transposition.value;
@@ -502,7 +510,7 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
         uncorrected_static_eval + get_corrhist(pos.sideToMove()), -BEST_VALUE, BEST_VALUE
     );
 
-    if (transposition.value == NO_VALUE)
+    if (!is_valid(transposition.value) || is_decisive(transposition.value))
         eval = ss->static_eval;
     else
         eval = transposition.value;
@@ -518,13 +526,24 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
     bool in_check = pos.inCheck();
 
     // increase depth if previous reduction was too large
-    if ((ss - 1)->reduction >= 3 && !opponent_worsening)
+    if ((ss - 1)->reduction >= 3 && !opponent_worsening){
         depth++;
+        red_history.apply_bonus(
+            red_history.get((ss - 1)->depth, ~pos.sideToMove(), (ss - 1)->curr_move.to()),
+            -std::min(((ss - 1)->reduction - 3)*rbon_1 + rbon_2, rbon_3)
+        );
+    }
 
     if ((ss - 1)->reduction >= 2 && depth >= 2 
         && is_valid(ss->static_eval) && is_valid((ss - 1)->static_eval)
-        && ss->static_eval > opp_1 - (ss - 1)->static_eval)
+        && ss->static_eval > opp_1 - (ss - 1)->static_eval){
+
         depth--;
+        red_history.apply_bonus(
+            red_history.get((ss - 1)->depth, ~pos.sideToMove(), (ss - 1)->curr_move.to()),
+            rbon_4
+        );
+    }
 
     depth = std::min(depth, ENGINE_MAX_DEPTH);
 
@@ -550,7 +569,7 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
         if (cutnode && (ss - 1)->curr_move != Move::NULL_MOVE && excluded_move == Move::NO_MOVE
             && eval > beta - depth*nmp_1 + nmp_2 && is_regular_eval(beta) && pos.hasNonPawnMaterial(pos.sideToMove())){
 
-            int R = 4 + (eval >= beta) + (eval >= beta + nmp_3) + depth / 4;
+            int R = 4 + (eval >= beta) + (eval >= beta + nmp_3) + depth / 3;
 
             ss->moved_piece = Piece::NONE;
             ss->curr_move = Move::NULL_MOVE;
@@ -589,7 +608,10 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
 
         if (!root_node && is_valid(max_value) && !is_loss(max_value)){
 
-            if (move_gen.index() >= 7 + 2*depth*depth + 3*improving){
+            if (move_gen.index() >= 7 + 2*depth*depth + 3*improving)
+                continue;
+
+            if (!is_capture && move_gen.index() >= 7 + depth*depth){
                 move_gen.skip_quiets();
                 continue;
             }
@@ -626,7 +648,7 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
                     continue;
                 
                 // SEE pruning
-                if (move_gen.index() > 6 + depth / 2 &&
+                if (move_gen.index() > 6 &&
                     depth < 5 && !SEE::evaluate(pos, move, alpha - ss->static_eval - see_3 - see_4*depth))
                     continue;
             }
@@ -679,6 +701,7 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
         reduction += red_5 * (move_gen.index() > lmr_1);
         reduction += red_6 * (cutnode && depth > 5);
         reduction += red_7 * (depth > 3 && !improving);
+        reduction += red_8 * red_history.get(depth, ~pos.sideToMove(), move.to()) / 4096;
 
         int reduced_depth = std::min(new_depth - reduction / 1024, ENGINE_MAX_DEPTH);
 
@@ -785,7 +808,7 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
         && (max_value > ss->static_eval) == (best_move != Move::NO_MOVE))
     {
         Color stm = pos.sideToMove();
-        int bonus = std::clamp((max_value - ss->static_eval) * depth/7, -corr_6, corr_6);
+        int bonus = std::clamp((max_value - ss->static_eval) * depth/6, -corr_6, corr_6);
 
         pawn_corrhist.apply_bonus(pawn_corrhist.get(stm, pos.get_pawn_key()), bonus);
         minor_corrhist.apply_bonus(minor_corrhist.get(stm, pos.get_minor_key()), bonus);
@@ -933,7 +956,7 @@ int Engine::qsearch(int alpha, int beta, int depth, Stack* ss){
         Piece captured_piece = pos.at(move.to());
 
         if (!in_check && move.typeOf() != Move::PROMOTION && move.to() != previous_to_square){
-            if (!is_hit && capture_gen.index() > 11)
+            if (capture_gen.index() > 11)
                 continue;
 
             if (stand_pat 
@@ -943,7 +966,7 @@ int Engine::qsearch(int alpha, int beta, int depth, Stack* ss){
                 continue;
 
             // SEE pruning
-            if (move != transposition.move && !SEE::evaluate(pos, move, alpha - stand_pat - qs_see_1))
+            if (!SEE::evaluate(pos, move, alpha - stand_pat - qs_see_1))
                 continue;
 
             // move count pruning
