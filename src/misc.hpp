@@ -50,11 +50,12 @@ enum LimitType {
 class SearchLimit {
     public:
     SearchLimit() {};
-    SearchLimit(LimitType type, int value): type(type), value(value), soft_value(value) {};
+    SearchLimit(LimitType type, int value): type(type), value(value), hard_value(value) {};
+    SearchLimit(LimitType type, int value, int hard_value): type(type), value(value), hard_value(hard_value) {};
 
     LimitType type;
     int value;
-    int soft_value;
+    int hard_value;
 };
 
 int root_to_pos_mate_value(int value, int ply);

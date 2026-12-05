@@ -45,7 +45,7 @@ bool UCIAgent::process_uci_command(std::string command){
         process_go(parsed_command);
 
     } else if (first == "ponderhit"){
-        workers.update_limit(SearchLimit(LimitType::Time, cached_think_time));
+        workers.update_limit(cached_time_limit);
 
     } else if (first == "stop"){
         workers.interrupt_and_join_threads();
@@ -158,7 +158,7 @@ void UCIAgent::process_go(std::vector<std::string> command){
 
     SearchLimit limit;
     if (go_type == "ponder"){
-        cached_think_time = get_think_time_from_go_command(command);
+        cached_time_limit = get_time_limit_from_go_command(command);
         limit = SearchLimit(LimitType::Depth, ENGINE_MAX_DEPTH);
     } else if (go_type == "movetime"){
         limit = SearchLimit(LimitType::Time, std::stoi(command[2]));
@@ -173,13 +173,13 @@ void UCIAgent::process_go(std::vector<std::string> command){
     } else if (go_type == "infinite"){
         limit = SearchLimit(LimitType::Depth, ENGINE_MAX_DEPTH);
     } else {
-        limit = SearchLimit(LimitType::Time, get_think_time_from_go_command(command));
+        limit = get_time_limit_from_go_command(command);
     }
 
     workers.start_searching(limit);
 }
 
-int UCIAgent::get_think_time_from_go_command(std::vector<std::string> command){
+SearchLimit UCIAgent::get_time_limit_from_go_command(std::vector<std::string> command){
     num_moves_out_of_book++;
 
     int wtime = -1;
@@ -203,7 +203,7 @@ int UCIAgent::get_think_time_from_go_command(std::vector<std::string> command){
     };
 
     bool engine_white = (pos.sideToMove() == Color::WHITE);
-    return get_think_time(engine_white ? wtime: btime, 
+    return get_time_limit(engine_white ? wtime: btime, 
                           num_moves_out_of_book,
                           movestogo,
                           engine_white ? winc: binc);

@@ -19,7 +19,7 @@ class WorkerPool;
 
 int nnue_evaluate(NnueBoard& pos);
 
-int get_think_time(float time_left, int num_moves_out_of_book,
+SearchLimit get_time_limit(float time_left, int num_moves_out_of_book,
     int num_moves_until_time_control, int increment);
 
 class Engine {

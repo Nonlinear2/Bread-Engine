@@ -23,7 +23,7 @@ class UCIAgent {
     private:
     int num_moves_out_of_book = 0;
 
-    int cached_think_time;
+    SearchLimit cached_time_limit;
     
     void process_setoption(std::vector<std::string> command);
     
@@ -35,5 +35,5 @@ class UCIAgent {
 
     void process_eval(std::vector<std::string> command);
 
-    int get_think_time_from_go_command(std::vector<std::string> command);
+    SearchLimit get_time_limit_from_go_command(std::vector<std::string> command);
 };

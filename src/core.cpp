@@ -126,12 +126,18 @@ int nnue_evaluate(NnueBoard& pos){
     return pos.evaluate();
 }
 
-int get_think_time(float time_left, int num_moves_out_of_book, int num_moves_until_time_control=0, int increment=0){
-    float target = num_moves_until_time_control == 0
+SearchLimit get_time_limit(float time_left, int num_moves_out_of_book, int num_moves_until_time_control=0, int increment=0){
+    float soft_target = num_moves_until_time_control == 0
         ? time_left / 20
         : time_left / (num_moves_until_time_control+5);
 
-    return static_cast<int>(target + 0.9F*increment);
+    float hard_target = 3*soft_target / 2; // this must be less than time_left
+
+    return SearchLimit(
+        LimitType::Time,
+        static_cast<int>(soft_target + 0.9F*increment),
+        static_cast<int>(hard_target + 0.9F*increment)
+    );
 }
 
 Engine::Engine(bool is_main_thread, TranspositionTable& tt, WorkerPool& worker_pool)
@@ -151,7 +157,7 @@ int Engine::get_corrhist(Color color){
 bool Engine::update_interrupt_flag(){
     switch (limit.load().type){
         case LimitType::Time:
-            if (timer.elapsed() >= limit.load().soft_value)
+            if (timer.elapsed() >= limit.load().value)
                 interrupt_flag = true;
             break;
         case LimitType::Nodes:
@@ -361,7 +367,7 @@ Move Engine::iterative_deepening(SearchLimit limit_){
 
                 auto curr_limit = limit.load();
                 if (curr_limit.type == LimitType::Time){
-                    curr_limit.soft_value = 6 * curr_limit.soft_value / 5;
+                    curr_limit.value = 6 * curr_limit.value / 5;
                     limit.store(curr_limit);
                 }
             }
@@ -411,7 +417,7 @@ Move Engine::iterative_deepening(SearchLimit limit_){
         if (limit.load().type == LimitType::Time){
             if (best_move_changes < 1 && timer.elapsed() > 2*limit.load().value / 3)
                 break;
-            if (timer.elapsed() > 3*limit.load().value / 2)
+            if (timer.elapsed() > limit.load().hard_value)
                 break;
         }
     }
