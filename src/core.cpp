@@ -158,8 +158,8 @@ bool Engine::update_interrupt_flag(){
     SearchLimit curr_limit = limit.load();
     switch (curr_limit.type){
         case LimitType::Time:
-            if (timer.elapsed() >= curr_limit.soft_value 
-                || timer.elapsed() >= curr_limit.value)
+            if (timer.elapsed() >= curr_limit.value 
+                || timer.elapsed() >= curr_limit.hard_value)
                 interrupt_flag = true;
             break;
         case LimitType::Nodes:
