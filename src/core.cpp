@@ -155,13 +155,15 @@ int Engine::get_corrhist(Color color){
 }
 
 bool Engine::update_interrupt_flag(){
-    switch (limit.load().type){
+    SearchLimit curr_limit = limit.load();
+    switch (curr_limit.type){
         case LimitType::Time:
-            if (timer.elapsed() >= limit.load().value)
+            if (timer.elapsed() >= curr_limit.soft_value 
+                || timer.elapsed() >= curr_limit.value)
                 interrupt_flag = true;
             break;
         case LimitType::Nodes:
-            if (nodes >= limit.load().value)
+            if (nodes >= curr_limit.value)
                 interrupt_flag = true;
             break;
         default:
