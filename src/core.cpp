@@ -158,8 +158,7 @@ bool Engine::update_interrupt_flag(){
     SearchLimit curr_limit = limit.load();
     switch (curr_limit.type){
         case LimitType::Time:
-            if (timer.elapsed() >= curr_limit.value 
-                || timer.elapsed() >= curr_limit.hard_value)
+            if (timer.elapsed() >= curr_limit.value)
                 interrupt_flag = true;
             break;
         case LimitType::Nodes:
@@ -369,7 +368,7 @@ Move Engine::iterative_deepening(SearchLimit limit_){
 
                 auto curr_limit = limit.load();
                 if (curr_limit.type == LimitType::Time){
-                    curr_limit.value = 6 * curr_limit.value / 5;
+                    curr_limit.value = std::min(6 * curr_limit.value / 5, curr_limit.hard_value);
                     limit.store(curr_limit);
                 }
             }
@@ -419,7 +418,7 @@ Move Engine::iterative_deepening(SearchLimit limit_){
         if (limit.load().type == LimitType::Time){
             if (best_move_changes < 1 && timer.elapsed() > 2*limit.load().value / 3)
                 break;
-            if (timer.elapsed() > limit.load().hard_value)
+            if (timer.elapsed() > limit.load().value)
                 break;
         }
     }
