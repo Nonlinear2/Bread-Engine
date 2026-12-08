@@ -151,7 +151,7 @@ int Engine::get_corrhist(Color color){
 bool Engine::update_interrupt_flag(){
     switch (limit.load().type){
         case LimitType::Time:
-            if (timer.elapsed() >= limit.load().value)
+            if (timer.elapsed() >= limit.load().soft_value)
                 interrupt_flag = true;
             break;
         case LimitType::Nodes:
@@ -359,6 +359,12 @@ Move Engine::iterative_deepening(SearchLimit limit_){
             if (best_move.score() <= asp_alpha){
                 asp_alpha -= asp_beta - asp_alpha;
                 asp_beta = (asp_alpha + asp_beta) / 2;
+
+                auto curr_limit = limit.load();
+                if (curr_limit.type == LimitType::Time){
+                    curr_limit.soft_value = 6 * curr_limit.soft_value / 5;
+                    limit.store(curr_limit);
+                }
             } else if (best_move.score() >= asp_beta)
                 asp_beta += asp_beta - asp_alpha;
             else
@@ -399,9 +405,15 @@ Move Engine::iterative_deepening(SearchLimit limit_){
             || is_mate(best_move.score())
             || root_depth >= ENGINE_MAX_DEPTH
             || (limit.load().type == LimitType::Depth && root_depth == limit.load().value)
-            || (limit.load().type == LimitType::Nodes && nodes >= limit.load().value)
-            || (limit.load().type == LimitType::Time && best_move_changes < 1 && timer.elapsed() > 2*limit.load().value / 3))
+            || (limit.load().type == LimitType::Nodes && nodes >= limit.load().value))
             break;
+        
+        if (limit.load().type == LimitType::Time){
+            if (best_move_changes < 1 && timer.elapsed() > 2*limit.load().value / 3)
+                break;
+            if (timer.elapsed() > 3*limit.load().value / 2)
+                break;
+        }
     }
 
     if (is_nonsense){
