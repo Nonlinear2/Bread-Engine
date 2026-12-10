@@ -131,7 +131,7 @@ SearchLimit get_time_limit(float time_left, int num_moves_out_of_book, int num_m
         ? time_left / 20
         : time_left / (num_moves_until_time_control+5);
 
-    float hard_target = 3*soft_target / 2; // this must be less than time_left
+    float hard_target = 2*soft_target; // this must be less than time_left
 
     return SearchLimit(
         LimitType::Time,
@@ -418,7 +418,7 @@ Move Engine::iterative_deepening(SearchLimit limit_){
         if (limit.load().type == LimitType::Time){
             if (best_move_changes < 1 && timer.elapsed() > 2*limit.load().value / 3)
                 break;
-            if (timer.elapsed() > limit.load().hard_value)
+            if (timer.elapsed() > limit.load().value)
                 break;
         }
     }
