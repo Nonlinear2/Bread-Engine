@@ -418,7 +418,7 @@ Move Engine::iterative_deepening(SearchLimit limit_){
         if (limit.load().type == LimitType::Time){
             if (best_move_changes < 1 && timer.elapsed() > 2*limit.load().value / 3)
                 break;
-            if (timer.elapsed() > limit.load().value)
+            if (timer.elapsed() > limit.load().hard_value)
                 break;
         }
     }
