@@ -373,7 +373,7 @@ Move Engine::iterative_deepening(SearchLimit limit_){
             asp_alpha = std::clamp(asp_alpha, -INFINITE_VALUE, INFINITE_VALUE);
             asp_beta = std::clamp(asp_beta, -INFINITE_VALUE, INFINITE_VALUE);
 
-            margin *= 2;
+            margin = 3 * margin;
         }
 
         if (is_main_thread){
