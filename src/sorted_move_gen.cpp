@@ -110,8 +110,6 @@ void SortedMoveGen<GenType::NORMAL>::set_score(Move& move){
         if (check_squares[piece.type()] & Bitboard::fromSquare(to))
             score += c_chk_1;
 
-        score += c_cpt * piece_value[to_piece.type()] / 256;
-
         if (move.typeOf() == Move::PROMOTION)
             score += c_prm * piece_value[move.promotionType()] / 256;
 
@@ -140,6 +138,9 @@ void SortedMoveGen<GenType::NORMAL>::set_score(Move& move){
 
         if (check_squares[piece.type()] & Bitboard::fromSquare(to))
             score += q_chk_1;
+
+        if (move.typeOf() == Move::PROMOTION)
+            score += q_prm * piece_value[move.promotionType()] / 256;
 
         score += q_his * history.get(stm, from.index(), to) / 8192;
 
