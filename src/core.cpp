@@ -333,11 +333,12 @@ Move Engine::iterative_deepening(SearchLimit limit_){
 
         int asp_alpha;
         int asp_beta;
+        int margin = asp_1 + asp_2 * std::abs(best_move.score()) / 1024;
+
         if (root_depth <= 6){
             asp_alpha = -INFINITE_VALUE;
             asp_beta = INFINITE_VALUE;
         } else {
-            int margin = asp_1 + asp_2 * std::abs(best_move.score()) / 1024;
             asp_alpha = std::clamp(best_move.score() - margin, -INFINITE_VALUE, INFINITE_VALUE);
             asp_beta = std::clamp(best_move.score() + margin, -INFINITE_VALUE, INFINITE_VALUE);
         }
@@ -357,21 +358,22 @@ Move Engine::iterative_deepening(SearchLimit limit_){
                 break;
 
             if (best_move.score() <= asp_alpha){
-                asp_alpha -= asp_beta - asp_alpha;
+                asp_alpha -= margin;
 
                 auto curr_limit = limit.load();
                 if (curr_limit.type == LimitType::Time){
                     curr_limit.soft_value = 6 * curr_limit.soft_value / 5;
                     limit.store(curr_limit);
                 }
-            }
-            else if (best_move.score() >= asp_beta)
-                asp_beta += asp_beta - asp_alpha;
+            } else if (best_move.score() >= asp_beta)
+                asp_beta += margin;
             else
                 break;
 
             asp_alpha = std::clamp(asp_alpha, -INFINITE_VALUE, INFINITE_VALUE);
             asp_beta = std::clamp(asp_beta, -INFINITE_VALUE, INFINITE_VALUE);
+
+            margin = 3 * margin / 2;
         }
 
         if (is_main_thread){
