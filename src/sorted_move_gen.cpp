@@ -141,9 +141,6 @@ void SortedMoveGen<GenType::NORMAL>::set_score(Move& move){
         if (check_squares[piece.type()] & Bitboard::fromSquare(to))
             score += q_chk_1;
 
-        if (move.typeOf() == Move::PROMOTION)
-            score += q_prm * piece_value[move.promotionType()] / 256;
-
         score += q_his * history.get(stm, from.index(), to) / 8192;
 
         if (prev_piece != int(Piece::NONE) && prev_to != int(Square::underlying::NO_SQ))
