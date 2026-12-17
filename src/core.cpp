@@ -830,10 +830,12 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
 
         alpha = std::max(alpha, value);
         if (beta <= alpha){
-            if (is_capture)
-                move_gen.update_capture_history(move, depth);
-            else
-                move_gen.update_history(move, depth);
+            if (excluded_move == Move::NO_MOVE){
+                if (is_capture)
+                    move_gen.update_capture_history(move, depth);
+                else
+                    move_gen.update_history(move, depth);
+            }
             killer_moves.add_move(depth, move);
             break;
         }
@@ -872,7 +874,7 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
         return alpha;
     }
 
-    if (max_value <= initial_alpha && !(ss - 1)->curr_move_capture && excluded_move == Move::NO_MOVE){
+    if (max_value <= initial_alpha && !(ss - 1)->curr_move_capture){
         move_gen.update_cont_history(
             (ss - 2)->moved_piece, ((ss - 2)->curr_move).to(), prev_piece, prev_to, std::min(depth*cont_5 + cont_6, cont_7));
     }
