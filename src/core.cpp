@@ -327,7 +327,7 @@ Move Engine::iterative_deepening(SearchLimit limit_){
         default:
             break;
     }
-    int best_move_changes = 0;
+    int best_move_stable = 0;
     while (true){
         root_depth++;
 
@@ -347,7 +347,9 @@ Move Engine::iterative_deepening(SearchLimit limit_){
             negamax<true>(root_depth, asp_alpha, asp_beta, root_ss, false);
 
             if (best_move != Move::NO_MOVE && best_move != root_moves[0])
-                best_move_changes++;
+                best_move_stable = 0;
+            else
+                best_move_stable++;
 
             if (is_valid(root_moves[0].score()))
                 best_move = root_moves[0];
@@ -411,7 +413,7 @@ Move Engine::iterative_deepening(SearchLimit limit_){
             break;
         
         if (limit.load().type == LimitType::Time){
-            if (best_move_changes < 1 && timer.elapsed() > 2*limit.load().value / 3)
+            if (best_move_stable > 3 && timer.elapsed() > std::max(12, 19 - best_move_stable) * limit.load().value / 16)
                 break;
             if (timer.elapsed() > 3*limit.load().value / 2)
                 break;
