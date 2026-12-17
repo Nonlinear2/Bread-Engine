@@ -872,15 +872,14 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
         return alpha;
     }
 
-    if (max_value <= initial_alpha && !(ss - 1)->curr_move_capture){
+    if (max_value <= initial_alpha && !(ss - 1)->curr_move_capture && excluded_move == Move::NO_MOVE){
         move_gen.update_cont_history(
             (ss - 2)->moved_piece, ((ss - 2)->curr_move).to(), prev_piece, prev_to, std::min(depth*cont_5 + cont_6, cont_7));
     }
 
 
     if (!in_check && !(best_move != Move::NO_MOVE && pos.isCapture(best_move))
-        && (max_value > ss->static_eval) == (best_move != Move::NO_MOVE)
-        && excluded_move == Move::NO_MOVE)
+        && (max_value > ss->static_eval) == (best_move != Move::NO_MOVE))
     {
         Color stm = pos.sideToMove();
         int bonus = std::clamp((max_value - ss->static_eval) * depth/6, -corr_6, corr_6);
