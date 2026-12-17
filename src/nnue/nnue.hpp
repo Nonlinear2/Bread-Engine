@@ -126,6 +126,17 @@ extern int32_t* l2_bias;
 
 int32_t run_L2(int16_t* input, int bucket);
 
+/******
+Layer 3
+*******/
+
+extern int16_t* l3_weights;
+extern int32_t* l3_bias;
+
+int32_t run_L3(int16_t* input, int bucket);
+
+/******/
+
 void init();
 void cleanup();
 

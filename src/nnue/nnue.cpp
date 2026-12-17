@@ -64,6 +64,9 @@ extern "C" {
 
     extern const int16_t l2_weights_start[];
     extern const int32_t l2_bias_start[];
+
+    extern const int16_t l3_weights_start[];
+    extern const int32_t l3_bias_start[];
 };
 
 bool ModifiedFeatures::valid() const {
@@ -84,6 +87,9 @@ int32_t* l1_bias    = nullptr;
 
 int16_t* l2_weights = nullptr;
 int32_t* l2_bias    = nullptr;
+
+int16_t* l3_weights = nullptr;
+int32_t* l3_bias    = nullptr;
 
 alignas(32) int16_t nnz_lookup[256][8];
 
@@ -138,6 +144,14 @@ void load_model(){
     }
     for (int i = 0; i < BUCKETED_L2_BIAS_SIZE; i++){
         l2_bias[i] = l2_bias_start[i];
+    }
+
+    // layer 3
+    for (int i = 0; i < BUCKETED_L2_WEIGHTS_SIZE; i++){
+        l3_weights[i] = l3_weights_start[i];
+    }
+    for (int i = 0; i < BUCKETED_L2_BIAS_SIZE; i++){
+        l3_bias[i] = l3_bias_start[i];
     }
 };
 
@@ -405,7 +419,6 @@ void run_L1_sparse(uint8_t* input, int32_t* output, int bucket){
     }
 
     assert(num_nnz_inputs <= MAX_NNZ_INPUTS);
-    // std::cout << num_nnz_inputs << " ";
 
     vec_int32 accs[L1_OUTPUT_SIZE / INT32_PER_REG] = {0};
 
@@ -456,6 +469,20 @@ void run_L1_sparse(uint8_t* input, int32_t* output, int bucket){
 // };
 
 int32_t run_L2(int16_t* clamped_input, int32_t* input, int bucket){
+    int32_t result = 0;
+
+    for (int i = 0; i < L1_OUTPUT_SIZE; i++){
+        int16_t c_in = std::clamp(clamped_input[i], (int16_t)0, (int16_t)255);
+        int32_t in = input[i];
+
+        result += c_in * l2_weights[bucket * L2_WEIGHTS_SIZE + i];
+        result += std::clamp(in * in, 0, 255*255) * l2_weights[bucket * L2_WEIGHTS_SIZE + L1_OUTPUT_SIZE + i] / 255;
+    }
+
+    return result + l2_bias[bucket];
+};
+
+int32_t run_L3(int16_t* clamped_input, int32_t* input, int bucket){
     int32_t result = 0;
 
     for (int i = 0; i < L1_OUTPUT_SIZE; i++){
