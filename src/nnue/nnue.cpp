@@ -44,10 +44,6 @@ extern "C" {
     extern const int32_t l2_bias_start[];
 };
 
-bool ModifiedFeatures::valid() const {
-    return added_1 != -1 && removed_1 != -1;
-}
-
 /******************
 NNUE implementation
 ******************/
@@ -68,7 +64,7 @@ alignas(32) int16_t nnz_lookup[256][8];
 void compute_weight_permutation(int* permutation){
     std::array<int, ACC_SIZE / 2> zero_count = {0};
 
-    NnueBoard board = NnueBoard();
+    Board board = Board();
     Accumulators accumulators = Accumulators();
     uint8_t pairwise_output[ACC_SIZE / 2];
 
@@ -77,7 +73,7 @@ void compute_weight_permutation(int* permutation){
         board.setFen(fen);
         Color stm = board.sideToMove();
 
-        auto features = board.get_features();
+        auto features = get_features(board);
         NNUE::compute_accumulator(accumulators[(int)Color::WHITE], features.first);
         NNUE::compute_accumulator(accumulators[(int)Color::BLACK], features.second);
 

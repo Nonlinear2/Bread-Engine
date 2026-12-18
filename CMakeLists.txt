@@ -32,6 +32,7 @@ set(bread_SOURCE
     ${bread_SRC}/sorted_move_gen.cpp
     ${bread_SRC}/nnue/nnue.cpp
     ${bread_SRC}/nnue/nnue_board.cpp
+    ${bread_SRC}/nnue/nnue_features.cpp
     ${bread_SRC}/transposition_table.cpp
     ${bread_SRC}/core.cpp
     ${bread_SRC}/benchmark.cpp
@@ -92,7 +93,6 @@ endfunction(bread_configure)
 bread_configure(bread_engine SOURCES
     ${bread_SOURCE}
     ${bread_SRC}/main.cpp
-    src/nnue/nnue_preprocessing.cpp
 )
 
 bread_configure(uci_search SOURCES
@@ -103,7 +103,6 @@ bread_configure(uci_search SOURCES
 bread_configure(search_position SOURCES
     ${bread_SOURCE}
     ${bread_UTILS}/run_search.cpp
-    src/nnue/nnue_preprocessing.hpp
 )
 
 # if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")

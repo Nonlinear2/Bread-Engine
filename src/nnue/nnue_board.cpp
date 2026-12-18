@@ -57,6 +57,12 @@ bool NnueBoard::legal(Move move){
     return std::find(legal.begin(), legal.end(), move) != legal.end();
 }
 
+bool NnueBoard::is_stalemate(){
+    Movelist movelist;
+    movegen::legalmoves(movelist, *this);
+    return movelist.empty();
+}
+
 void NnueBoard::update_state(Move move, TranspositionTable& tt){
 
     bool king_move = at(move.from()).type() == PieceType::KING;
@@ -64,7 +70,7 @@ void NnueBoard::update_state(Move move, TranspositionTable& tt){
     const bool crosses_middle = king_move &&
         ((move.from().file() < File::FILE_E) != (move.to().file() < File::FILE_E));
 
-    const bool bucket_change = NNUE::input_bucket(move.from(), sideToMove()) != NNUE::input_bucket(move.to(), sideToMove());
+    const bool bucket_change = input_bucket(move.from(), sideToMove()) != input_bucket(move.to(), sideToMove());
 
     if (king_move && (move.typeOf() == Move::CASTLING || crosses_middle || bucket_change)){
         Color stm = sideToMove();
@@ -74,7 +80,7 @@ void NnueBoard::update_state(Move move, TranspositionTable& tt){
         compute_top_update(move, ~stm);
 
         makeMove(move);
-        int bucket = NNUE::input_bucket(kingSq(stm), stm);
+        int bucket = input_bucket(kingSq(stm), stm);
         int mirrored = kingSq(stm).file() >= File::FILE_E;
 
         auto [prev_pos, prev_acc] = finny_table[bucket][stm][mirrored];
@@ -123,58 +129,13 @@ int NnueBoard::evaluate(bool trace){
     return std::clamp(nnue * material_scale / 16384, -BEST_VALUE, BEST_VALUE);
 }
 
-bool NnueBoard::is_stalemate(){
-    Movelist movelist;
-    movegen::legalmoves(movelist, *this);
-    return movelist.empty();
+
+Features NnueBoard::get_features(Color persp){
+    return ::get_features(*this, persp);
 }
 
 std::pair<Features, Features> NnueBoard::get_features(){
-    Bitboard occupied = occ();
-
-    Features active_features_white = Features(occupied.count());
-    Features active_features_black = Features(occupied.count());
-
-    Piece curr_piece;
-
-    Square king_sq_w = kingSq(Color::WHITE);
-    Square king_sq_b = kingSq(Color::BLACK);
-
-    int idx = 0;
-    while (occupied){
-        Square sq = occupied.pop();
-
-        curr_piece = at(sq);
-
-        // white perspective
-        active_features_white[idx] = NNUE::feature(Color::WHITE, curr_piece, sq, king_sq_w);
-
-        // black perspective
-        active_features_black[idx] = NNUE::feature(Color::BLACK, curr_piece, sq, king_sq_b);
-
-        idx++;
-    }
-
-    return std::make_pair(active_features_white, active_features_black);
-}
-
-Features NnueBoard::get_features(Color persp){
-    Bitboard occupied = occ();
-
-    Features active_features = Features(occupied.count());
-
-    Square king_sq = kingSq(persp);
-
-    int idx = 0;
-    while (occupied){
-        Square sq = occupied.pop();
-
-        active_features[idx] = NNUE::feature(persp, at(sq), sq, king_sq);
-
-        idx++;
-    }
-
-    return active_features;
+    return ::get_features(*this);
 }
 
 // this function must be called before pushing the move
@@ -194,13 +155,13 @@ void NnueBoard::compute_top_update(Move move, Color persp){
         Square rook_to = Square::castling_rook_square(king_side, sideToMove());
         Square king_to = Square::castling_king_square(king_side, sideToMove());
 
-        int added_king = NNUE::feature(persp, sideToMove(), PieceType::KING, king_to, kingSq(persp));
+        int added_king = feature(persp, sideToMove(), PieceType::KING, king_to, kingSq(persp));
 
-        int removed_king = NNUE::feature(persp, sideToMove(), PieceType::KING, king_from, kingSq(persp));
+        int removed_king = feature(persp, sideToMove(), PieceType::KING, king_from, kingSq(persp));
 
-        int added_rook = NNUE::feature(persp, sideToMove(), PieceType::ROOK, rook_to, kingSq(persp));
+        int added_rook = feature(persp, sideToMove(), PieceType::ROOK, rook_to, kingSq(persp));
 
-        int removed_rook = NNUE::feature(persp, sideToMove(), PieceType::ROOK, rook_from, kingSq(persp));
+        int removed_rook = feature(persp, sideToMove(), PieceType::ROOK, rook_from, kingSq(persp));
 
         accumulators_stack.top_update()[persp] = ModifiedFeatures(added_king, added_rook, removed_king, removed_rook);
         return;
@@ -211,19 +172,19 @@ void NnueBoard::compute_top_update(Move move, Color persp){
     PieceType piece_type = at<PieceType>(move.from());
     assert(piece_type != PieceType::NONE);
 
-    int added = NNUE::feature(persp, sideToMove(),
+    int added = feature(persp, sideToMove(),
         move.typeOf() == Move::PROMOTION ? move.promotionType() : piece_type,
         move.to(), kingSq(persp));
 
-    int removed = NNUE::feature(persp, sideToMove(), piece_type, move.from(), kingSq(persp));
+    int removed = feature(persp, sideToMove(), piece_type, move.from(), kingSq(persp));
 
     if (move.typeOf() == Move::ENPASSANT){
-        int captured = NNUE::feature(persp, ~sideToMove(), PieceType::PAWN, move.to().ep_square(), kingSq(persp));
+        int captured = feature(persp, ~sideToMove(), PieceType::PAWN, move.to().ep_square(), kingSq(persp));
         accumulators_stack.top_update()[persp] = ModifiedFeatures(added, removed, captured);
         return;
     }
     if (at(move.to()) != Piece::NONE){
-        int captured = NNUE::feature(persp, at(move.to()), move.to(), kingSq(persp));
+        int captured = feature(persp, at(move.to()), move.to(), kingSq(persp));
         accumulators_stack.top_update()[persp] = ModifiedFeatures(added, removed, captured);
         return;
     }
@@ -254,12 +215,12 @@ std::pair<Features, Features> NnueBoard::get_modified_features(Color color, AllB
             Bitboard removed = prev_pos.bb[pc][pt] & (~new_bb);
 
             while (added){
-                added_features[added_idx] = NNUE::feature(color, pc, pt, added.pop(), king_sq);
+                added_features[added_idx] = feature(color, pc, pt, added.pop(), king_sq);
                 added_idx++;
             }
 
             while (removed){
-                removed_features[removed_idx] = NNUE::feature(color, pc, pt, removed.pop(), king_sq);
+                removed_features[removed_idx] = feature(color, pc, pt, removed.pop(), king_sq);
                 removed_idx++;
             }
         }
