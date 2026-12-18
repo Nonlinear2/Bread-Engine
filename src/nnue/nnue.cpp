@@ -1,30 +1,7 @@
 #include "nnue.hpp"
- 
-#if !defined(_MSC_VER)
-    constexpr
-#endif
-    int
-    lsb(uint32_t bits) {
-    assert(bits != 0);
-#if __cplusplus >= 202002L
-    return std::countr_zero(bits);
-#else
-#if defined(__GNUC__)
-    return __builtin_ctzll(bits);
-#elif defined(_MSC_VER)
-    unsigned long idx;
-    _BitScanForward64(&idx, bits);
-    return static_cast<int>(idx);
-#else
-#error "Compiler not supported."
-#endif
-#endif
-}
 
 #ifdef _WIN32
     #define INCBIN_SECTION ".rdata, \"dr\""
-#elif defined __APPLE__
-    #define INCBIN_SECTION "__TEXT,__const"
 #else
     #define INCBIN_SECTION ".rodata"
 #endif
@@ -34,16 +11,17 @@
 
 // credit: https://gist.github.com/mmozeiko/ed9655cf50341553d282
 #define INCBIN(name, file) \
-    __asm__(".section " INCBIN_SECTION "\n" \
-            ".global " STR(name) "_start\n" \
-            ".balign 32\n" \
-            STR(name) "_start:\n" \
-            ".incbin \"" file "\"\n" \
-            \
-            ".global " STR(name) "_end\n" \
-            ".balign 1\n" \
-            STR(name) "_end:\n" \
-            ".byte 0\n" \
+    __asm__( \
+        ".section " INCBIN_SECTION "\n" \
+        ".global " STR(name) "_start\n" \
+        ".balign 32\n" \
+        STR(name) "_start:\n" \
+        ".incbin \"" file "\"\n" \
+        \
+        ".global " STR(name) "_end\n" \
+        ".balign 1\n" \
+        STR(name) "_end:\n" \
+        ".byte 0\n" \
     ); \
 
 INCBIN(ft_weights, bread_NNUE_MODEL_PATH "/feature_transformer/weights.bin");
@@ -87,7 +65,42 @@ int32_t* l2_bias    = nullptr;
 
 alignas(32) int16_t nnz_lookup[256][8];
 
-void load_model(){
+void compute_weight_permutation(int* permutation){
+    std::array<int, ACC_SIZE / 2> zero_count = {0};
+
+    NnueBoard board = NnueBoard();
+    Accumulators accumulators = Accumulators();
+    uint8_t pairwise_output[ACC_SIZE / 2];
+
+    for (auto fen: BenchmarkData::activation_bench_fens){
+
+        board.setFen(fen);
+        Color stm = board.sideToMove();
+
+        auto features = board.get_features();
+        NNUE::compute_accumulator(accumulators[(int)Color::WHITE], features.first);
+        NNUE::compute_accumulator(accumulators[(int)Color::BLACK], features.second);
+
+        NNUE_UTILS::pairwise_screlu16_to_8(
+            &accumulators[stm][0],
+            &accumulators[stm][ACC_SIZE / 2],
+            pairwise_output, ACC_SIZE / 2
+        );
+
+        for (int j = 0; j < ACC_SIZE / 2; j++){
+            zero_count[j] += (pairwise_output[j] == 0);
+        }
+    }
+
+    // sort permutation in descending order of value
+    std::stable_sort(zero_count.begin(), zero_count.end(),
+        [&permutation](int a, int b){
+            return permutation[a] > permutation[b];
+        }
+    );
+};
+
+void load_model(const int* FT_PERMUTATION){
     // feature transformer
     for (int a = 0; a < INPUT_SIZE; a++){
         for (int j = 0; j < ACC_SIZE / 2; j++){
@@ -163,7 +176,14 @@ void init(){
         operator new[](sizeof(int32_t)*BUCKETED_L2_BIAS_SIZE, std::align_val_t{32})
     );
 
-    load_model();
+    int ft_permutation[ACC_SIZE / 2] = {};
+    for (int i = 0; i < ACC_SIZE / 2; i++){
+        ft_permutation[i] = i;
+    }
+
+    load_model(ft_permutation); // identity permutation
+    compute_weight_permutation(ft_permutation);
+    load_model(ft_permutation);
 
     for (int i = 0; i < 256; i++){
         for (int j = 0; j < 8; j++){
@@ -504,4 +524,4 @@ int run(Accumulators& accumulators, Color stm, int piece_count, bool trace){
     return (output * 600) / (64 * 255); // scale is 600
 };
 
-}; // namespace NNUE
+} // namespace NNUE

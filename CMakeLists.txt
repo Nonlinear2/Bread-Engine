@@ -92,6 +92,7 @@ endfunction(bread_configure)
 bread_configure(bread_engine SOURCES
     ${bread_SOURCE}
     ${bread_SRC}/main.cpp
+    src/nnue/nnue_preprocessing.cpp
 )
 
 bread_configure(uci_search SOURCES
@@ -102,6 +103,7 @@ bread_configure(uci_search SOURCES
 bread_configure(search_position SOURCES
     ${bread_SOURCE}
     ${bread_UTILS}/run_search.cpp
+    src/nnue/nnue_preprocessing.hpp
 )
 
 # if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")

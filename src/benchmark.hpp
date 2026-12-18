@@ -1,5 +1,6 @@
 #include "core.hpp"
 #include "nnue_misc.hpp"
+#include "benchmark_fens.hpp"
 #include <fstream>
 
 namespace Benchmark {

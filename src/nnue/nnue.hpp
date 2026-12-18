@@ -129,7 +129,7 @@ int32_t run_L2(int16_t* input, int bucket);
 void init();
 void cleanup();
 
-void load_model();
+void load_model(const int* FT_PERMUTATION);
 
 void compute_accumulator(Accumulator& new_acc, const Features active_features);
 
@@ -140,4 +140,4 @@ void update_accumulator(Accumulator& prev_acc, Accumulator& new_acc,
 
 int run(Accumulators& accumulators, Color stm, int piece_count, bool trace = false);
 
-}; // namespace NNUE
+} // namespace NNUE
