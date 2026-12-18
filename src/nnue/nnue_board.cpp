@@ -129,35 +129,6 @@ bool NnueBoard::is_stalemate(){
     return movelist.empty();
 }
 
-std::pair<Features, Features> NnueBoard::get_features(){
-    Bitboard occupied = occ();
-
-    Features active_features_white = Features(occupied.count());
-    Features active_features_black = Features(occupied.count());
-
-    Piece curr_piece;
-
-    Square king_sq_w = kingSq(Color::WHITE);
-    Square king_sq_b = kingSq(Color::BLACK);
-
-    int idx = 0;
-    while (occupied){
-        Square sq = occupied.pop();
-
-        curr_piece = at(sq);
-
-        // white perspective
-        active_features_white[idx] = NNUE::feature(Color::WHITE, curr_piece, sq, king_sq_w);
-
-        // black perspective
-        active_features_black[idx] = NNUE::feature(Color::BLACK, curr_piece, sq, king_sq_b);
-
-        idx++;
-    }
-
-    return std::make_pair(active_features_white, active_features_black);
-}
-
 Features NnueBoard::get_features(Color persp){
     Bitboard occupied = occ();
 
@@ -175,6 +146,10 @@ Features NnueBoard::get_features(Color persp){
     }
 
     return active_features;
+}
+
+std::pair<Features, Features> NnueBoard::get_features(){
+    return std::make_pair(get_features(Color::WHITE), get_features(Color::WHITE));
 }
 
 // this function must be called before pushing the move

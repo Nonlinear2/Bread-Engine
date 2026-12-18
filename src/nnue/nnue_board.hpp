@@ -40,8 +40,8 @@ class NnueBoard: public Board {
 
     bool is_stalemate();
 
-    std::pair<Features, Features> get_features();
     Features get_features(Color persp);
+    std::pair<Features, Features> get_features();
 
     class AccumulatorsStack {
         public:
