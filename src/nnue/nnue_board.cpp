@@ -149,7 +149,7 @@ Features NnueBoard::get_features(Color persp){
 }
 
 std::pair<Features, Features> NnueBoard::get_features(){
-    return std::make_pair(get_features(Color::WHITE), get_features(Color::WHITE));
+    return std::make_pair(get_features(Color::WHITE), get_features(Color::BLACK));
 }
 
 // this function must be called before pushing the move
