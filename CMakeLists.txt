@@ -33,6 +33,7 @@ set(bread_SOURCE
     ${bread_SRC}/nnue/nnue.cpp
     ${bread_SRC}/nnue/nnue_board.cpp
     ${bread_SRC}/nnue/nnue_features.cpp
+    ${bread_SRC}/nnue/load_nnue.cpp
     ${bread_SRC}/transposition_table.cpp
     ${bread_SRC}/core.cpp
     ${bread_SRC}/benchmark.cpp

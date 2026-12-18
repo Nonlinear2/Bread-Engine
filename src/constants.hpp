@@ -33,8 +33,8 @@ constexpr int L2_INPUT_SIZE = L1_OUTPUT_SIZE * 2; // * 2 comes from dual activat
 constexpr int L2_OUTPUT_SIZE = 1;
 
 
-constexpr int L0_WEIGHTS_SIZE = INPUT_SIZE * ACC_SIZE;
-constexpr int L0_BIAS_SIZE = ACC_SIZE;
+constexpr int FT_WEIGHTS_SIZE = INPUT_SIZE * ACC_SIZE;
+constexpr int FT_BIAS_SIZE = ACC_SIZE;
 
 constexpr int L1_WEIGHTS_SIZE = L1_INPUT_SIZE * L1_OUTPUT_SIZE;
 constexpr int L1_BIAS_SIZE = L1_OUTPUT_SIZE;
