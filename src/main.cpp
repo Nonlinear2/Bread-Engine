@@ -1,5 +1,6 @@
 #include "uci.hpp"
 #include "datagen.hpp"
+#include "load_nnue.hpp"
 #include <iostream>
 #include <string>
 #include <random>
@@ -38,7 +39,6 @@ int main(int argc, char* argv[]){
         running = uci_engine.process_uci_command(input);
     } while (running);
 
-    NNUE::cleanup();
     tb_free();
     return 0;
 }
