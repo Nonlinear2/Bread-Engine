@@ -61,7 +61,25 @@ int32_t* l2_bias    = nullptr;
 
 alignas(32) int16_t nnz_lookup[256][8];
 
-void compute_weight_permutation(int* permutation){
+bool model_loaded(){
+    if (ft_weights == nullptr)
+        return false;
+    
+    for (int i = 0; i < ACC_SIZE; i++)
+        if (ft_weights[i] != 0)
+            return true;
+    return false;
+}
+
+FtPermutation identity_permutation(){
+    FtPermutation p;
+    for (int i = 0; i < p.size(); i++){
+        p[i] = i;
+    }
+    return p;
+}
+
+FtPermutation compute_weight_permutation(){
     std::array<int, ACC_SIZE / 2> zero_count = {0};
 
     Board board = Board();
@@ -88,15 +106,19 @@ void compute_weight_permutation(int* permutation){
         }
     }
 
+    FtPermutation permutation = identity_permutation();
+
     // sort permutation in descending order of value
-    std::stable_sort(zero_count.begin(), zero_count.end(),
-        [&permutation](int a, int b){
-            return permutation[a] > permutation[b];
+    std::stable_sort(permutation.begin(), permutation.end(),
+        [&zero_count](int a, int b){
+            return zero_count[a] > zero_count[b];
         }
     );
+
+    return permutation;
 };
 
-void load_model(const int* FT_PERMUTATION){
+void load_model(const FtPermutation FT_PERMUTATION){
     // feature transformer
     for (int a = 0; a < INPUT_SIZE; a++){
         for (int j = 0; j < ACC_SIZE / 2; j++){
@@ -172,14 +194,8 @@ void init(){
         operator new[](sizeof(int32_t)*BUCKETED_L2_BIAS_SIZE, std::align_val_t{32})
     );
 
-    int ft_permutation[ACC_SIZE / 2] = {};
-    for (int i = 0; i < ACC_SIZE / 2; i++){
-        ft_permutation[i] = i;
-    }
-
-    load_model(ft_permutation); // identity permutation
-    compute_weight_permutation(ft_permutation);
-    load_model(ft_permutation);
+    load_model(identity_permutation()); // identity permutation
+    load_model(compute_weight_permutation());
 
     for (int i = 0; i < 256; i++){
         for (int j = 0; j < 8; j++){
@@ -209,6 +225,8 @@ void cleanup(){
 };
 
 void compute_accumulator(Accumulator& new_acc, const Features active_features){
+    assert(model_loaded());
+
     for (int i = 0; i < ACC_SIZE; i += INT16_PER_REG){
         auto r = load_epi16(&ft_bias[i]);
 
@@ -220,6 +238,8 @@ void compute_accumulator(Accumulator& new_acc, const Features active_features){
 };
 
 void update_accumulator(Accumulator& prev_acc, Accumulator& new_acc, const ModifiedFeatures& m_features){
+    assert(model_loaded());
+
     assert(m_features.valid());
     constexpr int CHUNK_SIZE = NUM_AVX_REGISTERS * INT16_PER_REG;
 
@@ -305,6 +325,8 @@ void update_accumulator(Accumulator& prev_acc, Accumulator& new_acc, const Modif
 void update_accumulator(Accumulator& prev_acc, Accumulator& new_acc,
         const Features& added_features,
         const Features& removed_features){
+
+    assert(model_loaded());
 
     vec_int16 registers[NUM_AVX_REGISTERS];
     constexpr int CHUNK_SIZE = NUM_AVX_REGISTERS * INT16_PER_REG;
@@ -396,6 +418,7 @@ void update_accumulator(Accumulator& prev_acc, Accumulator& new_acc,
 // -> accumulate for nnz chunks, and get output.
 
 void run_L1_sparse(uint8_t* input, int32_t* output, int bucket){
+    assert(model_loaded());
 
     // 4 int8s at a time, as an int32.
     constexpr int MAX_NNZ_INPUTS = L1_INPUT_SIZE / 4;
@@ -472,6 +495,8 @@ void run_L1_sparse(uint8_t* input, int32_t* output, int bucket){
 // };
 
 int32_t run_L2(int16_t* clamped_input, int32_t* input, int bucket){
+    assert(model_loaded());
+
     int32_t result = 0;
 
     for (int i = 0; i < L1_OUTPUT_SIZE; i++){
@@ -486,6 +511,7 @@ int32_t run_L2(int16_t* clamped_input, int32_t* input, int bucket){
 };
 
 int run(Accumulators& accumulators, Color stm, int piece_count, bool trace){
+    assert(model_loaded());
 
     alignas(64) uint8_t ft_clamped_output[L1_INPUT_SIZE];
     alignas(64) int32_t l1_output[L1_OUTPUT_SIZE];

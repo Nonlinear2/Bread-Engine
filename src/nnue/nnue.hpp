@@ -17,6 +17,8 @@
 using namespace NNUE_UTILS;
 using namespace chess;
 
+using FtPermutation = std::array<int, ACC_SIZE / 2>;
+
 namespace NNUE {
 
 /*****************
@@ -50,6 +52,10 @@ extern int32_t* l2_bias;
 
 int32_t run_L2(int16_t* input, int bucket);
 
+bool model_loaded();
+
+FtPermutation identity_permutation();
+FtPermutation compute_weight_permutation();
 
 void allocate_nnue_weights();
 void load_model(const int* FT_PERMUTATION);
