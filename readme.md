@@ -66,7 +66,7 @@ Bread supports the following commands:
 - `bench`: prints the total number of nodes and nodes per second on a series of positions.
 - `bench long`: runs a higher depth benchmark.
 - `bench <depth>`: runs a custom depth benchmark.
-- `bench nn`: prints the speed of the neural network inference
+- `bench nn`: benchmarks the neural network inference speed.
 - `eval`: prints the static evaluation of the position
 
 Bread also has a UCI option called `nonsense`, which makes it bongcloud, underpromote to bishops and knights, as well as print lyrics from "never gonna give you up" during search.
