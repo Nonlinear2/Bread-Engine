@@ -68,6 +68,6 @@ int feature(Color persp, Color c, PieceType pt, Square sq, Square king_sq);
 
 int feature(Color persp, Piece p, Square sq, Square king_sq);
 
-std::pair<Features, Features> get_features(Board& board);
-
 Features get_features(Board& board, Color persp);
+
+std::pair<Features, Features> get_features(Board& board);

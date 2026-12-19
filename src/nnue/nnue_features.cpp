@@ -28,35 +28,6 @@ int feature(Color persp, Piece p, Square sq, Square king_sq){
          + (sq.index() ^ flip ^ mirror);
 }
 
-std::pair<Features, Features> get_features(Board& board){
-    Bitboard occupied = board.occ();
-
-    Features active_features_white = Features(occupied.count());
-    Features active_features_black = Features(occupied.count());
-
-    Piece curr_piece;
-
-    Square king_sq_w = board.kingSq(Color::WHITE);
-    Square king_sq_b = board.kingSq(Color::BLACK);
-
-    int idx = 0;
-    while (occupied){
-        Square sq = occupied.pop();
-
-        curr_piece = board.at(sq);
-
-        // white perspective
-        active_features_white[idx] = feature(Color::WHITE, curr_piece, sq, king_sq_w);
-
-        // black perspective
-        active_features_black[idx] = feature(Color::BLACK, curr_piece, sq, king_sq_b);
-
-        idx++;
-    }
-
-    return std::make_pair(active_features_white, active_features_black);
-}
-
 Features get_features(Board& board, Color persp){
     Bitboard occupied = board.occ();
 
@@ -74,4 +45,8 @@ Features get_features(Board& board, Color persp){
     }
 
     return active_features;
+}
+
+std::pair<Features, Features> get_features(Board& board){
+    return std::make_pair(get_features(board, Color::WHITE), get_features(board, Color::BLACK));
 }
