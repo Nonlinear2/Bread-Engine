@@ -10,8 +10,7 @@
 #include "misc.hpp"
 #include "constants.hpp"
 #include "tune.hpp"
-
-using BothModifiedFeatures = std::array<ModifiedFeatures, 2>;
+#include "nnue_features.hpp"
 
 class NnueBoard;
 
@@ -31,14 +30,13 @@ class NnueBoard: public Board {
     void synchronize();
 
     bool legal(Move move);
+    bool is_stalemate();
 
     void update_state(Move move, TranspositionTable& tt);
 
     void restore_state(Move move);
 
     int evaluate(bool trace = false);
-
-    bool is_stalemate();
 
     std::pair<Features, Features> get_features();
     Features get_features(Color persp);
