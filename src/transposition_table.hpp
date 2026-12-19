@@ -67,6 +67,8 @@ class TranspositionTable {
 
     void allocateMB(int new_size, int num_threads = 1);
 
+    TEntry* get_entry(uint64_t zobrist);
+
     void store(uint64_t zobrist, int value, int eval, int depth, Move move, TFlag flag, int move_number, bool ttpv);
 
     TTData probe(bool& is_hit, uint64_t zobrist, bool pv);
