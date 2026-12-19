@@ -49,17 +49,17 @@ void benchmark(Engine& engine, int depth){
     std::vector<int> times;
     std::vector<int> nodes;
     
-    time_point<high_resolution_clock> start_time;
+    Timer timer = Timer();
     int count = 1;
     for (auto fen: BenchmarkData::bench_fens){
         std::cout << "position " << count++ << " / " << BenchmarkData::bench_fens.size() << ": " << fen << std::endl;
 
-        start_time = high_resolution_clock::now();
+        timer.reset();
 
         engine.pos.setFen(fen);
         engine.iterative_deepening(SearchLimit(LimitType::Depth, depth));
 
-        times.push_back(duration_cast<milliseconds>(high_resolution_clock::now() - start_time).count());
+        times.push_back(timer.elapsed());
         nodes.push_back(engine.nodes);
 
         std::cout << std::endl;
@@ -70,7 +70,7 @@ void benchmark(Engine& engine, int depth){
     std::cout << "total nodes: " << sum(nodes) << std::endl;
     std::cout << "average nodes: " << sum(nodes) / BenchmarkData::bench_fens.size() << std::endl;
     std::cout << "total time: " << sum(times) << " ms" << std::endl;
-    std::cout << "average nodes per second: " << 1000 * sum(nodes) / sum(times) << std::endl;
+    std::cout << "average nodes per second: " << 1'000 * sum(nodes) / sum(times) << std::endl;
     std::cout << "=================================" << std::endl;
 
     engine.pos.setFen(constants::STARTPOS);
