@@ -1,6 +1,10 @@
 #include "core.hpp"
 #include "searcher.hpp"
 
+UNACTIVE_TUNEABLE(asp_1, int, 25, 0, 5000, 7, 0.002);
+UNACTIVE_TUNEABLE(asp_2, int, 65, 0, 5000, 82, 0.002);
+UNACTIVE_TUNEABLE(tm_1, int, 1200, 0, 10000, 240, 0.002);
+UNACTIVE_TUNEABLE(asp_3, int, 768, 0, 5000, 154, 0.002);
 UNACTIVE_TUNEABLE(opp_1, int, 77, 0, 10000, 25, 0.002);
 UNACTIVE_TUNEABLE(rbon_1, int, 103, 0, 10000, 20, 0.002);
 UNACTIVE_TUNEABLE(rbon_2, int, 99, 0, 10000, 16, 0.002);
@@ -44,15 +48,6 @@ UNACTIVE_TUNEABLE(qs_p_1, int, 2169, 0, 5000, 303, 0.002);
 UNACTIVE_TUNEABLE(cthis_1, int, 4364, 0, 30000, 1077, 0.002);
 UNACTIVE_TUNEABLE(cthis_2, int, 1159, 0, 3000, 194, 0.002);
 UNACTIVE_TUNEABLE(qs_p_idx, int, 7, 0, 20, 0.5, 0.002);
-UNACTIVE_TUNEABLE(asp_1, int, 25, 0, 5000, 7, 0.002);
-UNACTIVE_TUNEABLE(asp_2, int, 65, 0, 5000, 82, 0.002);
-// TUNEABLE(red_1, int, 982, 0, 10000, 175, 0.002);
-// TUNEABLE(red_2, int, 1264, 0, 10000, 195, 0.002);
-// TUNEABLE(red_3, int, 2146, 0, 10000, 370, 0.002);
-// TUNEABLE(red_4, int, 773, 0, 10000, 156, 0.002);
-// TUNEABLE(red_5, int, 2747, 0, 10000, 504, 0.002);
-// TUNEABLE(red_6, int, 807, 0, 10000, 136, 0.002);
-// TUNEABLE(red_7, int, 599, 0, 10000, 130, 0.002);
 UNACTIVE_TUNEABLE(red_8, int, 171, 0, 10000, 41, 0.002);
 UNACTIVE_TUNEABLE(ext_1, int, 21, 0, 10000, 4, 0.002);
 UNACTIVE_TUNEABLE(ext_2, int, 125, 0, 10000, 24, 0.002);
@@ -362,7 +357,7 @@ Move Engine::iterative_deepening(SearchLimit limit_){
 
                 auto curr_limit = limit.load();
                 if (curr_limit.type == LimitType::Time){
-                    curr_limit.soft_value = 6 * curr_limit.soft_value / 5;
+                    curr_limit.soft_value = tm_1 * curr_limit.soft_value / 1000;
                     limit.store(curr_limit);
                 }
             } else if (best_move.score() >= asp_beta)
@@ -373,7 +368,7 @@ Move Engine::iterative_deepening(SearchLimit limit_){
             asp_alpha = std::clamp(asp_alpha, -INFINITE_VALUE, INFINITE_VALUE);
             asp_beta = std::clamp(asp_beta, -INFINITE_VALUE, INFINITE_VALUE);
 
-            margin = 3 * margin / 2;
+            margin = asp_3 * margin / 512;
         }
 
         if (is_main_thread){
