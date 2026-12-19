@@ -8,8 +8,6 @@ using FtPermutation = std::array<int, ACC_SIZE / 2>;
 
 namespace NNUE {
 
-bool model_loaded();
-
 FtPermutation identity_permutation();
 FtPermutation compute_weight_permutation();
 

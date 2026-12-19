@@ -17,6 +17,13 @@ alignas(32) int32_t l2_bias[BUCKETED_L2_BIAS_SIZE]= {};
 
 alignas(32) int16_t nnz_lookup[256][8];
 
+bool model_loaded(){
+    for (int i = 0; i < FT_BIAS_SIZE; i++)
+        if (ft_bias[i] != 0)
+            return true;
+    return false;
+}
+
 void compute_accumulator(Accumulator& new_acc, const Features active_features){
     assert(model_loaded());
 

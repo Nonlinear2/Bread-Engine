@@ -51,6 +51,8 @@ extern int32_t l2_bias[BUCKETED_L2_BIAS_SIZE];
 
 extern int16_t nnz_lookup[256][8];
 
+bool model_loaded();
+
 int32_t run_L2(int16_t* input, int bucket);
 
 void compute_accumulator(Accumulator& new_acc, const Features active_features);

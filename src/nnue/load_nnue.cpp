@@ -46,13 +46,6 @@ extern "C" {
 
 namespace NNUE {
 
-bool model_loaded(){
-    for (int i = 0; i < FT_BIAS_SIZE; i++)
-        if (ft_bias[i] != 0)
-            return true;
-    return false;
-}
-
 FtPermutation identity_permutation(){
     FtPermutation p;
     for (int i = 0; i < p.size(); i++){
