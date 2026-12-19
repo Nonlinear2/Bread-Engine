@@ -27,37 +27,39 @@ std::vector<int> rank_by_value(const std::array<T, N>& x) {
 
 void benchmark_nn(){
     std::cout << "============================== \n";
-    std::cout << "evaluation function benchmark: \n";
+    std::cout << "Neural network benchmark: \n";
+
+    constexpr int ITERATIONS = 10'000'000;
 
     NnueBoard board = NnueBoard();
 
-    auto start = high_resolution_clock::now();
-    for (int i = 0; i < 10'000'000; i++)
+    Timer timer = Timer();
+
+    for (int i = 0; i < ITERATIONS; i++)
         board.evaluate();
 
-    int mean = 1000*duration_cast<microseconds>(high_resolution_clock::now() - start).count()/10'000'000;
-    std::cout << "time taken: " << mean << " nanoseconds per call\n";
+    std::cout << "Average: " << 1'000'000 * timer.elapsed() / ITERATIONS << " nanoseconds per call\n";
     std::cout << "============================== \n";
 }
 
-void benchmark_engine(Engine& engine, int depth){
+void benchmark(Engine& engine, int depth){
     engine.tt.clear();
     engine.clear_state();
 
     std::vector<int> times;
     std::vector<int> nodes;
     
-    time_point<high_resolution_clock> start_time;
+    Timer timer = Timer();
     int count = 1;
     for (auto fen: BenchmarkData::bench_fens){
         std::cout << "position " << count++ << " / " << BenchmarkData::bench_fens.size() << ": " << fen << std::endl;
 
-        start_time = high_resolution_clock::now();
+        timer.reset();
 
         engine.pos.setFen(fen);
         engine.iterative_deepening(SearchLimit(LimitType::Depth, depth));
 
-        times.push_back(duration_cast<milliseconds>(high_resolution_clock::now() - start_time).count());
+        times.push_back(timer.elapsed());
         nodes.push_back(engine.nodes);
 
         std::cout << std::endl;
@@ -68,21 +70,10 @@ void benchmark_engine(Engine& engine, int depth){
     std::cout << "total nodes: " << sum(nodes) << std::endl;
     std::cout << "average nodes: " << sum(nodes) / BenchmarkData::bench_fens.size() << std::endl;
     std::cout << "total time: " << sum(times) << " ms" << std::endl;
-    std::cout << "average nodes per second: " << 1000 * sum(nodes) / sum(times) << std::endl;
+    std::cout << "average nodes per second: " << 1'000 * sum(nodes) / sum(times) << std::endl;
     std::cout << "=================================" << std::endl;
 
     engine.pos.setFen(constants::STARTPOS);
-}
-
-void benchmark_ft_activation(){
-    std::cout << "============================== \n";
-    std::cout << "accumulator activations benchmark: \n";
-
-
-    std::cout << "============================== \n";
-    std::cout << "weight permutation: \n";
-
-    std::cout << "============================== \n";
 }
 
 } // namespace Benchmark

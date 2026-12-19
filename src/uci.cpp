@@ -133,15 +133,13 @@ void UCIAgent::process_position(std::vector<std::string> command){
 
 void UCIAgent::process_bench(std::vector<std::string> command){
     if (command.size() == 1)
-        Benchmark::benchmark_engine(workers.main().engine, BENCHMARK_DEPTH);
+        Benchmark::benchmark(workers.main().engine, BENCHMARK_DEPTH);
     else if (command[1] == "nn")
         Benchmark::benchmark_nn();
     else if (command[1] == "long")
-        Benchmark::benchmark_engine(workers.main().engine, LONG_BENCHMARK_DEPTH);
-    else if (command[1] == "activation")
-        Benchmark::benchmark_ft_activation();
+        Benchmark::benchmark(workers.main().engine, LONG_BENCHMARK_DEPTH);
     else
-        Benchmark::benchmark_engine(workers.main().engine, std::stoi(command[1]));
+        Benchmark::benchmark(workers.main().engine, std::stoi(command[1]));
 }
 
 void UCIAgent::process_eval(std::vector<std::string> command){
