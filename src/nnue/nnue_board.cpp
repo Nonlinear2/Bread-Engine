@@ -63,18 +63,6 @@ bool NnueBoard::is_stalemate(){
     return movelist.empty();
 }
 
-inline void prefetch_row(int feat, int lines = 8) {
-    const char* p = reinterpret_cast<const char*>(&NNUE::ft_weights[feat * ACC_SIZE]);
-    for (int offset = 0; offset < lines * 64; offset += 64)
-        __builtin_prefetch(p + offset, 0, 2);
-}
-
-inline void prefetch_update(const ModifiedFeatures& m) {
-    for (int feature : {m.added_1, m.added_2, m.removed_1, m.removed_2})
-        if (feature >= 0)
-            prefetch_row(feature);
-}
-
 void NnueBoard::update_state(Move move, TranspositionTable& tt){
 
     bool king_move = at(move.from()).type() == PieceType::KING;
@@ -112,9 +100,6 @@ void NnueBoard::update_state(Move move, TranspositionTable& tt){
         compute_top_update(move, Color::BLACK);
         makeMove(move);
     }
-
-    prefetch_update(accumulators_stack.top_update()[0]);
-    prefetch_update(accumulators_stack.top_update()[1]);
 
     __builtin_prefetch(&tt.entries[hash() & (tt.size - 1)]);
 }
