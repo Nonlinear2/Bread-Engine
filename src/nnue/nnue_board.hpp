@@ -22,6 +22,11 @@ class AllBitboards {
     AllBitboards(const NnueBoard& pos);
 };
 
+struct FinnyEntry {
+    AllBitboards pos;
+    Accumulator acc;
+};
+
 class NnueBoard: public Board {
     public:
 
@@ -65,9 +70,9 @@ class NnueBoard: public Board {
     private:
 
     // accessed by [bucket][stm][mirrored]
-    std::array<std::array<std::array<std::pair<AllBitboards, Accumulator>, 2>, 2>, NUM_INPUT_BUCKETS> finny_table;
+    std::array<std::array<std::array<FinnyEntry, 2>, 2>, NUM_INPUT_BUCKETS> finny_table;
 
     void compute_top_update(Move move, Color persp);
     std::pair<Features,Features> get_modified_features(
-        Color stm, AllBitboards prev_pos, const NnueBoard& new_pos);
+        Color stm, const AllBitboards& prev_pos, const NnueBoard& new_pos);
 };
