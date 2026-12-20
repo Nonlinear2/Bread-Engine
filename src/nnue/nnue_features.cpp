@@ -1,7 +1,15 @@
 #include "nnue_features.hpp"
 
-bool ModifiedFeatures::valid() const {
+bool ModifiedFeatures::is_valid() const {
     return added_1 != -1 && removed_1 != -1;
+}
+
+bool ModifiedFeatures::is_refresh() const {
+    return type == REFRESH;
+}
+
+void ModifiedFeatures::clear(){
+    *this = ModifiedFeatures::none();
 }
 
 int input_bucket(Square sq, Color color){

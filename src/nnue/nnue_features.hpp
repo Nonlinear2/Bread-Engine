@@ -24,39 +24,54 @@ struct Features {
 };
 
 struct ModifiedFeatures {
-    int added_1 = -1;
-    int added_2 = -1;
-    int removed_1 = -1;
-    int removed_2 = -1;
+    int added_1;
+    int added_2;
+    int removed_1;
+    int removed_2;
 
     enum {
-        NORMAL, CAPTURE, CASTLING
+        NONE, NORMAL, CAPTURE, CASTLING, REFRESH
     } type;
 
-    ModifiedFeatures() = default;
+    ModifiedFeatures():
+        added_1(-1),
+        added_2(-1),
+        removed_1(-1),
+        removed_2(-1),
+        type(NONE) {};
+
+    static ModifiedFeatures none() {
+        return ModifiedFeatures();
+    }
+
+    static ModifiedFeatures refresh(){
+        ModifiedFeatures features = ModifiedFeatures();
+        features.type = REFRESH;
+        return features;
+    }
 
     ModifiedFeatures(int added, int removed):
         added_1(added),
-        removed_1(removed) {
-            type = NORMAL;
-        };
+        removed_1(removed),
+        type(NORMAL) {};
 
     ModifiedFeatures(int added, int removed, int captured):
         added_1(added),
         removed_1(removed),
-        removed_2(captured) {
-            type = CAPTURE;
-        };
+        removed_2(captured),
+        type(CAPTURE) {};
 
     ModifiedFeatures(int added, int added_2, int removed, int removed_2):
         added_1(added),
         added_2(added_2),
         removed_1(removed),
-        removed_2(removed_2) {
-            type = CASTLING;
-        };
+        removed_2(removed_2),
+        type(CASTLING) {};
 
-    bool valid() const;
+    bool is_valid() const;
+    bool is_refresh() const;
+    void clear();
+
 };
 
 using BothModifiedFeatures = std::array<ModifiedFeatures, 2>;

@@ -66,6 +66,9 @@ constexpr int NONPAWN_CORRHIST_SIZE = 16384;
 chess constants
 **************/
 
+constexpr int WHITE = 0;
+constexpr int BLACK = 1;
+
 constexpr int NUM_COLORS = 2;
 constexpr int NUM_PIECES = 12;
 constexpr int NUM_PIECETYPES = 6;

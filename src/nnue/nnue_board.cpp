@@ -27,10 +27,10 @@ NnueBoard::NnueBoard(){
 };
 
 void NnueBoard::synchronize(){
-    Accumulators& new_accs = accumulators_stack.top();
+    Accumulators& new_accs = accumulators_stack.top_accs();
     auto features = get_features();
-    NNUE::compute_accumulator(new_accs[(int)Color::WHITE], features.first);
-    NNUE::compute_accumulator(new_accs[(int)Color::BLACK], features.second);
+    NNUE::compute_accumulator(new_accs[WHITE], features.first);
+    NNUE::compute_accumulator(new_accs[BLACK], features.second);
     accumulators_stack.clear_top_update();
 
     recompute_pawn_key();
@@ -64,41 +64,27 @@ bool NnueBoard::is_stalemate(){
 }
 
 void NnueBoard::update_state(Move move, TranspositionTable& tt){
+    Color stm = sideToMove();
 
     bool king_move = at(move.from()).type() == PieceType::KING;
 
-    const bool crosses_middle = king_move &&
+    bool crosses_middle = king_move &&
         ((move.from().file() < File::FILE_E) != (move.to().file() < File::FILE_E));
 
-    const bool bucket_change = input_bucket(move.from(), sideToMove()) != input_bucket(move.to(), sideToMove());
+    bool simple_bucket_change = king_move &&
+        (input_bucket(move.from(), sideToMove()) != input_bucket(move.to(), sideToMove()));
 
-    if (king_move && (move.typeOf() == Move::CASTLING || crosses_middle || bucket_change)){
-        Color stm = sideToMove();
+    bool bucket_change = (king_move && (move.typeOf() == Move::CASTLING || crosses_middle || simple_bucket_change));
 
-        Accumulators& new_accs = accumulators_stack.push_empty();
+    bool stm_refresh = accumulators_stack.top_update_is_refresh(stm) | bucket_change;
+    bool nstm_refresh = accumulators_stack.top_update_is_refresh(~stm);
 
-        compute_top_update(move, ~stm);
+    accumulators_stack.push_empty();
 
-        makeMove(move);
-        int bucket = input_bucket(kingSq(stm), stm);
-        int mirrored = kingSq(stm).file() >= File::FILE_E;
+    compute_top_update(move, stm, stm_refresh);
+    compute_top_update(move, ~stm, nstm_refresh);
 
-        auto& entry = finny_table[bucket][stm][mirrored];
-
-        auto modified = get_modified_features(stm, entry.pos, *this);
-
-        NNUE::update_accumulator(entry.acc, new_accs[stm], modified.first, modified.second);
-        accumulators_stack.clear_top_update(stm);
-
-        entry.pos = AllBitboards(*this);
-        entry.acc = accumulators_stack.top()[stm];
-
-    } else {
-        accumulators_stack.push_empty();
-        compute_top_update(move, Color::WHITE);
-        compute_top_update(move, Color::BLACK);
-        makeMove(move);
-    }
+    makeMove(move);
 
     __builtin_prefetch(&tt.entries[hash() & (tt.size - 1)]);
 }
@@ -111,9 +97,9 @@ void NnueBoard::restore_state(Move move){
 }
 
 int NnueBoard::evaluate(bool trace){
-    accumulators_stack.apply_lazy_updates();
+    apply_lazy_updates();
 
-    const int nnue = NNUE::run(accumulators_stack.top(), sideToMove(), occ().count(), trace);
+    const int nnue = NNUE::run(accumulators_stack.top_accs(), sideToMove(), occ().count(), trace);
     const int material_scale = mat_base
         + k_scale * pieces(PieceType::KNIGHT).count() 
         + b_scale * pieces(PieceType::BISHOP).count()
@@ -128,6 +114,22 @@ int NnueBoard::evaluate(bool trace){
     return std::clamp(nnue * material_scale / 16384, -BEST_VALUE, BEST_VALUE);
 }
 
+void NnueBoard::refresh_accs(){
+    Color stm = sideToMove();
+
+    int bucket = input_bucket(kingSq(stm), stm);
+    int mirrored = kingSq(stm).file() >= File::FILE_E;
+
+    auto& entry = finny_table[bucket][stm][mirrored];
+
+    auto modified = get_modified_features(stm, entry.pos, *this);
+
+    NNUE::update_accumulator(entry.acc, accumulators_stack.top_accs()[stm], modified.first, modified.second);
+    accumulators_stack.clear_top_update(stm);
+
+    entry.pos = AllBitboards(*this);
+    entry.acc = accumulators_stack.top_accs()[stm];
+}
 
 Features NnueBoard::get_features(Color persp){
     return ::get_features(*this, persp);
@@ -138,9 +140,13 @@ std::pair<Features, Features> NnueBoard::get_features(){
 }
 
 // this function must be called before pushing the move
-void NnueBoard::compute_top_update(Move move, Color persp){
+void NnueBoard::compute_top_update(Move move, Color persp, bool refresh){
     assert(move != Move::NO_MOVE);
     assert(legal(move));
+
+    if (refresh){
+        accumulators_stack.top_update()[persp] = ModifiedFeatures::refresh();
+    }
 
     if (move.typeOf() == Move::CASTLING){
         assert(at<PieceType>(move.from()) == PieceType::KING);
@@ -234,26 +240,34 @@ NnueBoard::AccumulatorsStack::AccumulatorsStack(){
     idx = 0;
 }
 
-Accumulators& NnueBoard::AccumulatorsStack::push_empty(){
+StackEntry& NnueBoard::AccumulatorsStack::push_empty(){
     assert(idx < MAX_PLY + 1);
     return stack[++idx];
 }
 
-Accumulators& NnueBoard::AccumulatorsStack::top(){
+StackEntry& NnueBoard::AccumulatorsStack::top(){
     return stack[idx];
 }
 
-BothModifiedFeatures& NnueBoard::AccumulatorsStack::top_update(){
-    return queued_updates[idx];
+Accumulators& NnueBoard::AccumulatorsStack::top_accs(){
+    return top().accs;
 }
 
-void NnueBoard::AccumulatorsStack::clear_top_update(){
-    queued_updates[idx][0] = ModifiedFeatures();
-    queued_updates[idx][1] = ModifiedFeatures();
+BothModifiedFeatures& NnueBoard::AccumulatorsStack::top_update(){
+    return top().update;
+}
+
+bool NnueBoard::AccumulatorsStack::top_update_is_refresh(Color color){
+    return top().update[color].is_refresh();
 }
 
 void NnueBoard::AccumulatorsStack::clear_top_update(Color color){
-    queued_updates[idx][color] = ModifiedFeatures();
+    top_update()[color].clear();
+}
+
+void NnueBoard::AccumulatorsStack::clear_top_update(){
+    clear_top_update(Color::WHITE);
+    clear_top_update(Color::BLACK);
 }
 
 void NnueBoard::AccumulatorsStack::pop(){
@@ -262,35 +276,29 @@ void NnueBoard::AccumulatorsStack::pop(){
     idx--;
 }
 
-void NnueBoard::AccumulatorsStack::apply_lazy_updates(){
-    int i_w = idx;
-    int i_b = idx;
-    while (queued_updates[i_w][(int)Color::WHITE].valid())
-        i_w--;
+void NnueBoard::apply_lazy_updates(){
+    apply_lazy_updates(Color::WHITE);
+    apply_lazy_updates(Color::BLACK);
+}
 
-    while (queued_updates[i_b][(int)Color::BLACK].valid())
-        i_b--;
+void NnueBoard::apply_lazy_updates(Color color){
+    if (accumulators_stack.top_update_is_refresh(color)){
+        refresh_accs();
+        return;
+    }
 
-    int i = std::min(i_w, i_b);
+    int i = accumulators_stack.idx;
+    while (accumulators_stack.stack[i].update[color].is_valid())
+        i--;
 
-    for (; i < idx; i++){
-        Accumulators& prev_accs = stack[i];
-        Accumulators& new_accs = stack[i + 1];
+    for (; i < accumulators_stack.idx; i++){
+        StackEntry& prev = accumulators_stack.stack[i];
+        StackEntry& curr = accumulators_stack.stack[i + 1];
 
-        // prefetch weight rows for black while processing white
-        __builtin_prefetch(&NNUE::ft_weights[queued_updates[i + 1][1].added_1 * ACC_SIZE]);
-        __builtin_prefetch(&NNUE::ft_weights[queued_updates[i + 1][1].removed_1 * ACC_SIZE]);
+        __builtin_prefetch(&NNUE::ft_weights[curr.update[color].added_1 * ACC_SIZE]);
+        __builtin_prefetch(&NNUE::ft_weights[curr.update[color].removed_1 * ACC_SIZE]);
 
-        // white
-        if (i >= i_w){
-            NNUE::update_accumulator(prev_accs[0], new_accs[0], queued_updates[i + 1][0]);
-            queued_updates[i + 1][0] = ModifiedFeatures();
-        }
-
-        // black
-        if (i >= i_b){
-            NNUE::update_accumulator(prev_accs[1], new_accs[1], queued_updates[i + 1][1]);
-            queued_updates[i + 1][1] = ModifiedFeatures();
-        }
+        NNUE::update_accumulator(prev.accs[color], curr.accs[color], curr.update[color]);
+        curr.update[color] = ModifiedFeatures::none();
     }
 }

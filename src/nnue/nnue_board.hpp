@@ -27,6 +27,11 @@ struct FinnyEntry {
     Accumulator acc;
 };
 
+struct StackEntry {
+    Accumulators accs;
+    BothModifiedFeatures update;
+};
+
 class NnueBoard: public Board {
     public:
 
@@ -41,6 +46,11 @@ class NnueBoard: public Board {
 
     void restore_state(Move move);
 
+    void refresh_accs();
+
+    void apply_lazy_updates();
+    void apply_lazy_updates(Color color);
+
     int evaluate(bool trace = false);
 
     std::pair<Features, Features> get_features();
@@ -49,17 +59,17 @@ class NnueBoard: public Board {
     class AccumulatorsStack {
         public:
         AccumulatorsStack();
-        Accumulators& push_empty();
-        Accumulators& top();
+        StackEntry& push_empty();
+        StackEntry& top();
+        Accumulators& top_accs();
         BothModifiedFeatures& top_update();
-        void clear_top_update();
+        bool top_update_is_refresh(Color color);
         void clear_top_update(Color color);
+        void clear_top_update();
         void pop();
-        void apply_lazy_updates();
 
         private:
-        std::vector<Accumulators> stack = std::vector<Accumulators>(MAX_PLY + 1);
-        std::vector<BothModifiedFeatures> queued_updates = std::vector<BothModifiedFeatures>(MAX_PLY + 1);
+        std::vector<StackEntry> stack = std::vector<StackEntry>(MAX_PLY + 1);
         int idx;
 
         friend class NnueBoard;
@@ -72,7 +82,7 @@ class NnueBoard: public Board {
     // accessed by [bucket][stm][mirrored]
     std::array<std::array<std::array<FinnyEntry, 2>, 2>, NUM_INPUT_BUCKETS> finny_table;
 
-    void compute_top_update(Move move, Color persp);
+    void compute_top_update(Move move, Color persp, bool bucket_change);
     std::pair<Features,Features> get_modified_features(
         Color stm, const AllBitboards& prev_pos, const NnueBoard& new_pos);
 };
