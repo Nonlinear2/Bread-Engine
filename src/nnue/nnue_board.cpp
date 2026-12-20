@@ -43,7 +43,7 @@ void NnueBoard::synchronize(){
     for (int bucket = 0; bucket < NUM_INPUT_BUCKETS; bucket++)
         for (int color = 0; color < 2; color++)
             for (int mirrored = 0; mirrored < 2; mirrored++)
-                finny_table[bucket][color][mirrored] = std::make_pair(empty_pos, empty_acc);
+                finny_table[bucket][color][mirrored] = FinnyEntry(empty_pos, empty_acc);
 }
 
 bool NnueBoard::legal(Move move){
@@ -83,16 +83,15 @@ void NnueBoard::update_state(Move move, TranspositionTable& tt){
         int bucket = input_bucket(kingSq(stm), stm);
         int mirrored = kingSq(stm).file() >= File::FILE_E;
 
-        auto [prev_pos, prev_acc] = finny_table[bucket][stm][mirrored];
+        auto& entry = finny_table[bucket][stm][mirrored];
 
-        auto modified = get_modified_features(stm, prev_pos, *this);
+        auto modified = get_modified_features(stm, entry.pos, *this);
 
-        NNUE::update_accumulator(prev_acc, new_accs[stm], modified.first, modified.second);
+        NNUE::update_accumulator(entry.acc, new_accs[stm], modified.first, modified.second);
         accumulators_stack.clear_top_update(stm);
 
-        finny_table[bucket][stm][mirrored] = std::make_pair(
-            AllBitboards(*this), accumulators_stack.top()[stm]
-        );
+        entry.pos = AllBitboards(*this);
+        entry.acc = accumulators_stack.top()[stm];
 
     } else {
         accumulators_stack.push_empty();
@@ -193,7 +192,7 @@ void NnueBoard::compute_top_update(Move move, Color persp){
     return;
 }
 
-std::pair<Features, Features> NnueBoard::get_modified_features(Color color, AllBitboards prev_pos, const NnueBoard& new_pos){
+std::pair<Features, Features> NnueBoard::get_modified_features(Color color, const AllBitboards& prev_pos, const NnueBoard& new_pos){
 
     Features added_features;
     Features removed_features;

@@ -77,13 +77,18 @@ void TranspositionTable::allocateMB(int new_size, int num_threads){
     clear(num_threads);
 }
 
+TEntry* TranspositionTable::get_entry(uint64_t zobrist){
+    assert((size & (size - 1)) == 0);
+    return &entries[zobrist & (size - 1)];
+}
+
 void TranspositionTable::store(uint64_t zobrist, int value, int static_eval, int depth,
                                Move move, TFlag flag, int move_number, bool ttpv){
 
     assert(move != Move::NULL_MOVE);
 
     // no need to store the side to move, as it is in the zobrist hash.
-    TEntry* entry = &entries[zobrist & (size - 1)];
+    TEntry* entry = get_entry(zobrist);
 
     // we replace the old entry if:
     // - the old entry is empty
@@ -107,8 +112,7 @@ void TranspositionTable::store(uint64_t zobrist, int value, int static_eval, int
 }
 
 TTData TranspositionTable::probe(bool& is_hit, uint64_t zobrist, bool pv){
-    assert((size & (size - 1)) == 0);
-    TEntry* entry = &entries[zobrist & (size - 1)];
+    TEntry* entry = get_entry(zobrist);
     is_hit = (entry->zobrist_hash == zobrist);
 
     if (is_hit)
