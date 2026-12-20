@@ -76,7 +76,7 @@ void NnueBoard::update_state(Move move, TranspositionTable& tt){
 
     bool bucket_change = (king_move && (move.typeOf() == Move::CASTLING || crosses_middle || simple_bucket_change));
 
-    bool stm_refresh = accumulators_stack.top_update_is_refresh(stm) | bucket_change;
+    bool stm_refresh = accumulators_stack.top_update_is_refresh(stm) || bucket_change;
     bool nstm_refresh = accumulators_stack.top_update_is_refresh(~stm);
 
     accumulators_stack.push_empty();
@@ -114,21 +114,20 @@ int NnueBoard::evaluate(bool trace){
     return std::clamp(nnue * material_scale / 16384, -BEST_VALUE, BEST_VALUE);
 }
 
-void NnueBoard::refresh_accs(){
-    Color stm = sideToMove();
+void NnueBoard::refresh_acc(Color color){
 
-    int bucket = input_bucket(kingSq(stm), stm);
-    int mirrored = kingSq(stm).file() >= File::FILE_E;
+    int bucket = input_bucket(kingSq(color), color);
+    int mirrored = kingSq(color).file() >= File::FILE_E;
 
-    auto& entry = finny_table[bucket][stm][mirrored];
+    auto& entry = finny_table[bucket][color][mirrored];
 
-    auto modified = get_modified_features(stm, entry.pos, *this);
+    auto modified = get_modified_features(color, entry.pos, *this);
 
-    NNUE::update_accumulator(entry.acc, accumulators_stack.top_accs()[stm], modified.first, modified.second);
-    accumulators_stack.clear_top_update(stm);
+    NNUE::update_accumulator(entry.acc, accumulators_stack.top_accs()[color], modified.first, modified.second);
+    accumulators_stack.clear_top_update(color);
 
     entry.pos = AllBitboards(*this);
-    entry.acc = accumulators_stack.top_accs()[stm];
+    entry.acc = accumulators_stack.top_accs()[color];
 }
 
 Features NnueBoard::get_features(Color persp){
@@ -146,6 +145,7 @@ void NnueBoard::compute_top_update(Move move, Color persp, bool refresh){
 
     if (refresh){
         accumulators_stack.top_update()[persp] = ModifiedFeatures::refresh();
+        return;
     }
 
     if (move.typeOf() == Move::CASTLING){
@@ -283,7 +283,7 @@ void NnueBoard::apply_lazy_updates(){
 
 void NnueBoard::apply_lazy_updates(Color color){
     if (accumulators_stack.top_update_is_refresh(color)){
-        refresh_accs();
+        refresh_acc(color);
         return;
     }
 

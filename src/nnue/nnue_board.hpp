@@ -46,7 +46,7 @@ class NnueBoard: public Board {
 
     void restore_state(Move move);
 
-    void refresh_accs();
+    void refresh_acc(Color color);
 
     void apply_lazy_updates();
     void apply_lazy_updates(Color color);
@@ -82,7 +82,7 @@ class NnueBoard: public Board {
     // accessed by [bucket][stm][mirrored]
     std::array<std::array<std::array<FinnyEntry, 2>, 2>, NUM_INPUT_BUCKETS> finny_table;
 
-    void compute_top_update(Move move, Color persp, bool bucket_change);
+    void compute_top_update(Move move, Color persp, bool refresh);
     std::pair<Features,Features> get_modified_features(
         Color stm, const AllBitboards& prev_pos, const NnueBoard& new_pos);
 };

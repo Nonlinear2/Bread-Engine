@@ -1,7 +1,7 @@
 #include "nnue_features.hpp"
 
 bool ModifiedFeatures::is_valid() const {
-    return added_1 != -1 && removed_1 != -1;
+    return type != NONE;
 }
 
 bool ModifiedFeatures::is_refresh() const {
