@@ -64,27 +64,41 @@ bool NnueBoard::is_stalemate(){
 }
 
 void NnueBoard::update_state(Move move, TranspositionTable& tt){
-    Color stm = sideToMove();
 
     bool king_move = at(move.from()).type() == PieceType::KING;
 
-    bool crosses_middle = king_move &&
+    const bool crosses_middle = king_move &&
         ((move.from().file() < File::FILE_E) != (move.to().file() < File::FILE_E));
 
-    bool simple_bucket_change = king_move &&
-        (input_bucket(move.from(), sideToMove()) != input_bucket(move.to(), sideToMove()));
+    const bool bucket_change = input_bucket(move.from(), sideToMove()) != input_bucket(move.to(), sideToMove());
 
-    bool bucket_change = (king_move && (move.typeOf() == Move::CASTLING || crosses_middle || simple_bucket_change));
+    if (king_move && (move.typeOf() == Move::CASTLING || crosses_middle || bucket_change)){
+        Color stm = sideToMove();
 
-    bool stm_refresh = accumulators_stack.top_update_is_refresh(stm) || bucket_change;
-    bool nstm_refresh = accumulators_stack.top_update_is_refresh(~stm);
+        Accumulators& new_accs = accumulators_stack.push_empty().accs;
 
-    accumulators_stack.push_empty();
+        compute_top_update(move, ~stm, false);
 
-    compute_top_update(move, stm, stm_refresh);
-    compute_top_update(move, ~stm, nstm_refresh);
+        makeMove(move);
+        int bucket = input_bucket(kingSq(stm), stm);
+        int mirrored = kingSq(stm).file() >= File::FILE_E;
 
-    makeMove(move);
+        auto& entry = finny_table[bucket][stm][mirrored];
+
+        auto modified = get_modified_features(stm, entry.pos, *this);
+
+        NNUE::update_accumulator(entry.acc, new_accs[stm], modified.first, modified.second);
+        accumulators_stack.clear_top_update(stm);
+
+        entry.pos = AllBitboards(*this);
+        entry.acc = accumulators_stack.top_accs()[stm];
+
+    } else {
+        accumulators_stack.push_empty();
+        compute_top_update(move, Color::WHITE, false);
+        compute_top_update(move, Color::BLACK, false);
+        makeMove(move);
+    }
 
     __builtin_prefetch(&tt.entries[hash() & (tt.size - 1)]);
 }
