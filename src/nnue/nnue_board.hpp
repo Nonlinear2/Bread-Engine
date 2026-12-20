@@ -59,9 +59,8 @@ class NnueBoard: public Board {
     class AccumulatorsStack {
         public:
         AccumulatorsStack();
-        StackEntry& push_empty();
-        StackEntry& top();
-        Accumulators& top_accs();
+        Accumulators& push_empty();
+        Accumulators& top();
         BothModifiedFeatures& top_update();
         bool top_update_is_refresh(Color color);
         void clear_top_update(Color color);
@@ -69,7 +68,9 @@ class NnueBoard: public Board {
         void pop();
 
         private:
-        std::vector<StackEntry> stack = std::vector<StackEntry>(MAX_PLY + 1);
+        // vectors to be stored on the heap. stack and queued updates are decoupled for contiguous storage of updates.
+        std::vector<Accumulators> stack = std::vector<Accumulators>(MAX_PLY + 1);
+        std::vector<BothModifiedFeatures> queued_updates = std::vector<BothModifiedFeatures>(MAX_PLY + 1);
         int idx;
 
         friend class NnueBoard;
