@@ -40,7 +40,7 @@ void compute_accumulator(Accumulator& new_acc, const Features active_features){
 void update_accumulator(Accumulator& prev_acc, Accumulator& new_acc, const ModifiedFeatures& m_features){
     assert(model_loaded());
 
-    assert(m_features.valid());
+    assert(m_features.has_features());
     constexpr int CHUNK_SIZE = NUM_AVX_REGISTERS * INT16_PER_REG;
 
     switch (m_features.type)
@@ -118,6 +118,9 @@ void update_accumulator(Accumulator& prev_acc, Accumulator& new_acc, const Modif
                 store_epi16(out + i, r);
             }
         }
+        break;
+    case ModifiedFeatures::NONE:
+        assert(false);
         break;
     }
 }
