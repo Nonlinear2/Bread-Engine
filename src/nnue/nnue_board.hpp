@@ -49,7 +49,6 @@ class NnueBoard: public Board {
     void refresh_acc(Color color);
 
     void apply_lazy_updates();
-    void apply_lazy_updates(Color color);
 
     int evaluate(bool trace = false);
 

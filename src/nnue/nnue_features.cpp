@@ -1,7 +1,7 @@
 #include "nnue_features.hpp"
 
-bool ModifiedFeatures::is_valid() const {
-    return type != NONE;
+bool ModifiedFeatures::has_features() const {
+    return type != NONE && type != REFRESH;
 }
 
 bool ModifiedFeatures::is_refresh() const {

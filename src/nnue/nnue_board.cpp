@@ -277,28 +277,42 @@ void NnueBoard::AccumulatorsStack::pop(){
 }
 
 void NnueBoard::apply_lazy_updates(){
-    apply_lazy_updates(Color::WHITE);
-    apply_lazy_updates(Color::BLACK);
-}
-
-void NnueBoard::apply_lazy_updates(Color color){
-    if (accumulators_stack.top_update_is_refresh(color)){
-        refresh_acc(color);
-        return;
+    if (accumulators_stack.top_update_is_refresh(Color::WHITE)){
+        refresh_acc(Color::WHITE);
     }
 
-    int i = accumulators_stack.idx;
-    while (accumulators_stack.stack[i].update[color].is_valid())
-        i--;
+    if (accumulators_stack.top_update_is_refresh(Color::BLACK)){
+        refresh_acc(Color::BLACK);
+    }
+
+    int i_w = accumulators_stack.idx;
+    int i_b = accumulators_stack.idx;
+    while (accumulators_stack.stack[i_w].update[WHITE].has_features())
+        i_w--;
+
+    while (accumulators_stack.stack[i_b].update[BLACK].has_features())
+        i_b--;
+
+    int i = std::min(i_w, i_b);
 
     for (; i < accumulators_stack.idx; i++){
         StackEntry& prev = accumulators_stack.stack[i];
         StackEntry& curr = accumulators_stack.stack[i + 1];
 
-        __builtin_prefetch(&NNUE::ft_weights[curr.update[color].added_1 * ACC_SIZE]);
-        __builtin_prefetch(&NNUE::ft_weights[curr.update[color].removed_1 * ACC_SIZE]);
+        // prefetch weight rows for black while processing white
+        __builtin_prefetch(&NNUE::ft_weights[curr.update[BLACK].added_1 * ACC_SIZE]);
+        __builtin_prefetch(&NNUE::ft_weights[curr.update[BLACK].removed_1 * ACC_SIZE]);
 
-        NNUE::update_accumulator(prev.accs[color], curr.accs[color], curr.update[color]);
-        curr.update[color] = ModifiedFeatures::none();
+        // white
+        if (i >= i_w){
+            NNUE::update_accumulator(prev.accs[WHITE], curr.accs[WHITE], curr.update[WHITE]);
+            curr.update[WHITE] = ModifiedFeatures::none();
+        }
+
+        // black
+        if (i >= i_b){
+            NNUE::update_accumulator(prev.accs[BLACK], curr.accs[BLACK], curr.update[BLACK]);
+            curr.update[BLACK] = ModifiedFeatures::none();
+        }
     }
 }

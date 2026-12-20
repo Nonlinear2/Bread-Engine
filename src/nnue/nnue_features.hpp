@@ -68,7 +68,7 @@ struct ModifiedFeatures {
         removed_2(removed_2),
         type(CASTLING) {};
 
-    bool is_valid() const;
+    bool has_features() const;
     bool is_refresh() const;
     void clear();
 
