@@ -58,8 +58,10 @@ class NnueBoard: public Board {
         void apply_lazy_updates();
 
         private:
+        // stack and updates are decoupled to keep the updates sequential in memory.
+        // std::vector is to store the stack on the heap.
         std::vector<Accumulators> stack = std::vector<Accumulators>(MAX_PLY + 1);
-        std::vector<BothModifiedFeatures> queued_updates = std::vector<BothModifiedFeatures>(MAX_PLY + 1);
+        std::array<BothModifiedFeatures, MAX_PLY + 1> queued_updates = {};
         int idx;
 
         friend class NnueBoard;
