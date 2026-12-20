@@ -63,7 +63,7 @@ bool NnueBoard::is_stalemate(){
     return movelist.empty();
 }
 
-inline void prefetch_row(int feature, int lines = 4) {
+inline void prefetch_row(int feature, int lines = 8) {
     const char* p = reinterpret_cast<const char*>(&NNUE::ft_weights[feature * ACC_SIZE]);
     for (int offset = 0; offset < lines * 64; offset += 64)
         __builtin_prefetch(p + offset, 0, 2);
