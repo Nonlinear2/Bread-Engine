@@ -290,12 +290,14 @@ void NnueBoard::AccumulatorsStack::apply_lazy_updates(){
     int i = std::min(i_w, i_b);
 
     for (; i < idx; i++){
+        // prefetch weight rows for black while processing white
+        if (i + 1 < idx && i >= i_b){
+            __builtin_prefetch(&NNUE::ft_weights[queued_updates[i + 1][1].added_1 * ACC_SIZE], 0, 2);
+            __builtin_prefetch(&NNUE::ft_weights[queued_updates[i + 1][1].removed_1 * ACC_SIZE], 0, 2);
+        }
+
         Accumulators& prev_accs = stack[i];
         Accumulators& new_accs = stack[i + 1];
-
-        // prefetch weight rows for black while processing white
-        __builtin_prefetch(&NNUE::ft_weights[queued_updates[i + 1][1].added_1 * ACC_SIZE]);
-        __builtin_prefetch(&NNUE::ft_weights[queued_updates[i + 1][1].removed_1 * ACC_SIZE]);
 
         // white
         if (i >= i_w){
