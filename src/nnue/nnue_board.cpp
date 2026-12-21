@@ -66,6 +66,12 @@ bool NnueBoard::is_stalemate(){
 void NnueBoard::update_state(Move move, TranspositionTable& tt){
     Color stm = sideToMove();
 
+    if (accumulators_stack.top_update_is_refresh(Color::WHITE))
+        refresh_acc(Color::WHITE);
+
+    if (accumulators_stack.top_update_is_refresh(Color::BLACK))
+        refresh_acc(Color::BLACK);
+
     bool king_move = at(move.from()).type() == PieceType::KING;
 
     bool crosses_middle = king_move &&
