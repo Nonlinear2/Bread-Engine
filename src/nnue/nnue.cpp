@@ -85,14 +85,31 @@ void update_accumulator(Accumulator& prev_acc, Accumulator& new_acc, const Modif
             auto* w_rem = &ft_weights[m_features.removed_1 * ACC_SIZE + j];
             auto* w_cap = &ft_weights[m_features.removed_2 * ACC_SIZE + j];
 
-            for (int i = 0; i < CHUNK_SIZE; i += INT16_PER_REG){
-                auto r = load_epi16(prev + i);
+            for (int i = 0; i < CHUNK_SIZE; i += INT16_PER_REG * 4){
+                auto r1 = load_epi16(prev + i);
+                auto r2 = load_epi16(prev + i + INT16_PER_REG);
+                auto r3 = load_epi16(prev + i + INT16_PER_REG*2);
+                auto r4 = load_epi16(prev + i + INT16_PER_REG*3);
 
-                r = add_epi16(r, load_epi16(w_add + i));
-                r = sub_epi16(r, load_epi16(w_rem + i));
-                r = sub_epi16(r, load_epi16(w_cap + i));
+                r1 = add_epi16(r1, load_epi16(w_add + i));
+                r2 = add_epi16(r2, load_epi16(w_add + i + INT16_PER_REG));
+                r3 = add_epi16(r3, load_epi16(w_add + i + INT16_PER_REG*2));
+                r4 = add_epi16(r4, load_epi16(w_add + i + INT16_PER_REG*3));
 
-                store_epi16(out + i, r);
+                r1 = sub_epi16(r1, load_epi16(w_rem + i));
+                r2 = sub_epi16(r2, load_epi16(w_rem + i + INT16_PER_REG));
+                r3 = sub_epi16(r3, load_epi16(w_rem + i + INT16_PER_REG*2));
+                r4 = sub_epi16(r4, load_epi16(w_rem + i + INT16_PER_REG*3));
+
+                r1 = sub_epi16(r1, load_epi16(w_cap + i));
+                r2 = sub_epi16(r2, load_epi16(w_cap + i + INT16_PER_REG));
+                r3 = sub_epi16(r3, load_epi16(w_cap + i + INT16_PER_REG*2));
+                r4 = sub_epi16(r4, load_epi16(w_cap + i + INT16_PER_REG*3));
+
+                store_epi16(out + i, r1);
+                store_epi16(out + i + INT16_PER_REG, r2);
+                store_epi16(out + i + INT16_PER_REG*2, r3);
+                store_epi16(out + i + INT16_PER_REG*3, r4);
             }
         }
         break;
