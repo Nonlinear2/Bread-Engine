@@ -258,8 +258,8 @@ void run_L1_sparse(uint8_t* input, int32_t* output, int bucket){
                 input_group,
                 load_epi8(&l1_weights[
                     bucket * L1_WEIGHTS_SIZE 
-                    + j * (L1_INPUT_SIZE / 4) * (INT32_PER_REG * 4)  // row stride
-                    + block_idx * (INT32_PER_REG * 4)                // col stride
+                    + block_idx * (L1_OUTPUT_SIZE * 4)      // col stride
+                    + j  * (INT32_PER_REG * 4)              // row stride
                 ]
             )
         );

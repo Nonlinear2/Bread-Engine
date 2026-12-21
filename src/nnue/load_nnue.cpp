@@ -125,8 +125,8 @@ void load_model(const FtPermutation FT_PERMUTATION){
     // permute weights
     int idx = 0;
     for (int bucket = 0; bucket < NUM_OUTPUT_BUCKETS; bucket++)
-        for (int row_block = 0; row_block < L1_OUTPUT_SIZE; row_block += INT32_PER_REG)
-            for (int col_block = 0; col_block < L1_INPUT_SIZE; col_block += 4)
+        for (int col_block = 0; col_block < L1_INPUT_SIZE; col_block += 4)
+            for (int row_block = 0; row_block < L1_OUTPUT_SIZE; row_block += INT32_PER_REG)
                 for (int m = 0; m < INT32_PER_REG; m++)                 // row within block
                     for (int n = 0; n < 4; n++)                         // col within block
                         l1_weights[idx++] = permuted_l1[
