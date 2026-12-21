@@ -5,7 +5,11 @@ TranspositionTable::TranspositionTable(){
 };
 
 TranspositionTable::~TranspositionTable(){
-    delete[] entries;
+    #ifdef _WIN32
+        _aligned_free(entries);
+    #else
+        std::free(entries);
+    #endif
 };
 
 void TranspositionTable::info(){
@@ -72,8 +76,18 @@ void TranspositionTable::allocateMB(int new_size, int num_threads){
     size = new_size * entries_in_one_mb;
     size_mb = new_size;
 
-    delete[] entries;
-    entries = new TEntry[size];
+    int alignement = 2 * 1024 * 1024;
+    size_t byte_size = size * sizeof(TEntry);
+
+    #ifdef _WIN32
+        _aligned_free(entries);
+        entries = static_cast<TEntry*>(_aligned_malloc(byte_size, alignement));
+    #else
+        std::free(entries);
+        entries = static_cast<TEntry*>(std::aligned_alloc(alignement, byte_size));
+        madvise(entries, byte_size, MADV_HUGEPAGE);
+    #endif
+
     clear(num_threads);
 }
 
