@@ -254,48 +254,60 @@ BothModifiedFeatures& NnueBoard::AccumulatorsStack::top_update(){
 }
 
 bool NnueBoard::AccumulatorsStack::top_update_is_refresh(Color color){
-    return top_update()[color].is_refresh();
-}
-
-void NnueBoard::AccumulatorsStack::clear_top_update(Color color){
-    top_update()[color].clear();
+    return top_update()[color].type == ModifiedFeatures::REFRESH;
 }
 
 void NnueBoard::AccumulatorsStack::clear_top_update(){
-    clear_top_update(Color::WHITE);
-    clear_top_update(Color::BLACK);
+    queued_updates[idx][0] = ModifiedFeatures();
+    queued_updates[idx][1] = ModifiedFeatures();
+}
+
+void NnueBoard::AccumulatorsStack::clear_top_update(Color color){
+    queued_updates[idx][color] = ModifiedFeatures();
 }
 
 void NnueBoard::AccumulatorsStack::pop(){
-    assert(idx > 0);
-    clear_top_update();
     idx--;
 }
 
 void NnueBoard::apply_lazy_updates(){
-    apply_lazy_updates(Color::WHITE);
-    apply_lazy_updates(Color::BLACK);
-}
-
-void NnueBoard::apply_lazy_updates(Color color){
-    if (accumulators_stack.top_update_is_refresh(color)){
-        refresh_acc(color);
-        return;
+    if (accumulators_stack.top_update_is_refresh(Color::WHITE)){
+        refresh_acc(Color::WHITE);
     }
 
-    int i = accumulators_stack.idx;
-    while (accumulators_stack.queued_updates[i][color].has_features())
-        i--;
+    if (accumulators_stack.top_update_is_refresh(Color::BLACK)){
+        refresh_acc(Color::BLACK);
+    }
+
+    int i_w = accumulators_stack.idx;
+    int i_b = accumulators_stack.idx;
+    while (accumulators_stack.queued_updates[i_w][WHITE].valid())
+        i_w--;
+
+    while (accumulators_stack.queued_updates[i_b][BLACK].valid())
+        i_b--;
+
+    int i = std::min(i_w, i_b);
 
     for (; i < accumulators_stack.idx; i++){
         Accumulators& prev_accs = accumulators_stack.stack[i];
         Accumulators& curr_accs = accumulators_stack.stack[i + 1];
         BothModifiedFeatures& curr_updates = accumulators_stack.queued_updates[i + 1];
 
-        __builtin_prefetch(&NNUE::ft_weights[curr_updates[color].added_1 * ACC_SIZE]);
-        __builtin_prefetch(&NNUE::ft_weights[curr_updates[color].removed_1 * ACC_SIZE]);
+        // prefetch weight rows for black while processing white
+        __builtin_prefetch(&NNUE::ft_weights[curr_updates[BLACK].added_1 * ACC_SIZE]);
+        __builtin_prefetch(&NNUE::ft_weights[curr_updates[BLACK].removed_1 * ACC_SIZE]);
 
-        NNUE::update_accumulator(prev_accs[color], curr_accs[color], curr_updates[color]);
-        curr_updates[color] = ModifiedFeatures::none();
+        // white
+        if (i >= i_w){
+            NNUE::update_accumulator(prev_accs[WHITE], curr_accs[WHITE], curr_updates[WHITE]);
+            curr_updates[WHITE] = ModifiedFeatures();
+        }
+
+        // black
+        if (i >= i_b){
+            NNUE::update_accumulator(prev_accs[BLACK], curr_accs[BLACK], curr_updates[BLACK]);
+            curr_updates[BLACK] = ModifiedFeatures();
+        }
     }
 }

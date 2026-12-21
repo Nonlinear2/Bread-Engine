@@ -27,11 +27,6 @@ struct FinnyEntry {
     Accumulator acc;
 };
 
-struct StackEntry {
-    Accumulators accs;
-    BothModifiedFeatures update;
-};
-
 class NnueBoard: public Board {
     public:
 
@@ -49,7 +44,6 @@ class NnueBoard: public Board {
     void refresh_acc(Color color);
 
     void apply_lazy_updates();
-    void apply_lazy_updates(Color color);
 
     int evaluate(bool trace = false);
 

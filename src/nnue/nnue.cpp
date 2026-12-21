@@ -119,7 +119,6 @@ void update_accumulator(Accumulator& prev_acc, Accumulator& new_acc, const Modif
             }
         }
         break;
-    case ModifiedFeatures::NONE:
     case ModifiedFeatures::REFRESH:
         assert(false);
         break;
