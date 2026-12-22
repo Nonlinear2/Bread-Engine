@@ -272,7 +272,7 @@ void NnueBoard::apply_lazy_updates(){
 
         if (accumulators_stack.queued_updates[i][color].is_refresh()){
             refresh_acc(color);
-            return;
+            continue;
         }
 
         for (; i < accumulators_stack.idx; i++){
@@ -280,9 +280,8 @@ void NnueBoard::apply_lazy_updates(){
             Accumulators& curr_accs = accumulators_stack.stack[i + 1];
             BothModifiedFeatures& curr_updates = accumulators_stack.queued_updates[i + 1];
 
-            // white
-            NNUE::update_accumulator(prev_accs[WHITE], curr_accs[WHITE], curr_updates[WHITE]);
-            curr_updates[WHITE] = ModifiedFeatures::none();
+            NNUE::update_accumulator(prev_accs[color], curr_accs[color], curr_updates[color]);
+            curr_updates[color] = ModifiedFeatures::none();
         }
     }
 }

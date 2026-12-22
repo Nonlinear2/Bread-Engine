@@ -5,7 +5,7 @@ bool ModifiedFeatures::has_features(){
 }
 
 bool ModifiedFeatures::is_refresh(){
-    return type != REFRESH;
+    return type == REFRESH;
 }
 
 void ModifiedFeatures::clear(){
