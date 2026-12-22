@@ -29,8 +29,8 @@ NnueBoard::NnueBoard(){
 void NnueBoard::synchronize(){
     Accumulators& new_accs = accumulators_stack.top();
     auto features = get_features();
-    NNUE::compute_accumulator(new_accs[(int)Color::WHITE], features.first);
-    NNUE::compute_accumulator(new_accs[(int)Color::BLACK], features.second);
+    NNUE::compute_accumulator(new_accs[WHITE], features.first);
+    NNUE::compute_accumulator(new_accs[BLACK], features.second);
     accumulators_stack.clear_top_update();
 
     recompute_pawn_key();
@@ -247,13 +247,14 @@ BothModifiedFeatures& NnueBoard::AccumulatorsStack::top_update(){
     return queued_updates[idx];
 }
 
-void NnueBoard::AccumulatorsStack::clear_top_update(){
-    queued_updates[idx][0] = ModifiedFeatures();
-    queued_updates[idx][1] = ModifiedFeatures();
-}
 
 void NnueBoard::AccumulatorsStack::clear_top_update(Color color){
-    queued_updates[idx][color] = ModifiedFeatures();
+    top_update()[color].clear();
+}
+
+void NnueBoard::AccumulatorsStack::clear_top_update(){
+    clear_top_update(Color::WHITE);
+    clear_top_update(Color::BLACK);
 }
 
 void NnueBoard::AccumulatorsStack::pop(){
@@ -265,10 +266,10 @@ void NnueBoard::AccumulatorsStack::pop(){
 void NnueBoard::AccumulatorsStack::apply_lazy_updates(){
     int i_w = idx;
     int i_b = idx;
-    while (queued_updates[i_w][(int)Color::WHITE].valid())
+    while (queued_updates[i_w][(int)Color::WHITE].has_features())
         i_w--;
 
-    while (queued_updates[i_b][(int)Color::BLACK].valid())
+    while (queued_updates[i_b][(int)Color::BLACK].has_features())
         i_b--;
 
     int i = std::min(i_w, i_b);
@@ -284,13 +285,13 @@ void NnueBoard::AccumulatorsStack::apply_lazy_updates(){
         // white
         if (i >= i_w){
             NNUE::update_accumulator(prev_accs[0], new_accs[0], queued_updates[i + 1][0]);
-            queued_updates[i + 1][0] = ModifiedFeatures();
+            queued_updates[i + 1][0] = ModifiedFeatures::none();
         }
 
         // black
         if (i >= i_b){
             NNUE::update_accumulator(prev_accs[1], new_accs[1], queued_updates[i + 1][1]);
-            queued_updates[i + 1][1] = ModifiedFeatures();
+            queued_updates[i + 1][1] = ModifiedFeatures::none();
         }
     }
 }

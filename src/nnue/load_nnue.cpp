@@ -67,8 +67,8 @@ FtPermutation compute_weight_permutation(){
         Color stm = board.sideToMove();
 
         auto features = get_features(board);
-        NNUE::compute_accumulator(accumulators[(int)Color::WHITE], features.first);
-        NNUE::compute_accumulator(accumulators[(int)Color::BLACK], features.second);
+        NNUE::compute_accumulator(accumulators[WHITE], features.first);
+        NNUE::compute_accumulator(accumulators[BLACK], features.second);
 
         NNUE_UTILS::pairwise_screlu16_to_8(
             &accumulators[stm][0],
