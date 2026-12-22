@@ -303,10 +303,9 @@ int32_t run_L2(int16_t* clamped_input, int32_t* input, int bucket){
     int32_t result = 0;
 
     for (int i = 0; i < L1_OUTPUT_SIZE; i++){
-        int16_t c_in = std::clamp(clamped_input[i], (int16_t)0, (int16_t)255);
         int32_t in = input[i];
 
-        result += c_in * l2_weights[bucket * L2_WEIGHTS_SIZE + i];
+        result += clamped_input[i] * l2_weights[bucket * L2_WEIGHTS_SIZE + i];
         result += std::clamp(in * in, 0, 255*255) * l2_weights[bucket * L2_WEIGHTS_SIZE + L1_OUTPUT_SIZE + i] / 255;
     }
 
