@@ -56,7 +56,6 @@ class NnueBoard: public Board {
         Accumulators& push_empty();
         Accumulators& top();
         BothModifiedFeatures& top_update();
-        bool top_update_is_refresh(Color color);
         void clear_top_update(Color color);
         void clear_top_update();
         void pop();

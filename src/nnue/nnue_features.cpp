@@ -1,7 +1,11 @@
 #include "nnue_features.hpp"
 
 bool ModifiedFeatures::has_features(){
-    return type != NONE;
+    return type != NONE && type != REFRESH;
+}
+
+bool ModifiedFeatures::is_refresh(){
+    return type != REFRESH;
 }
 
 void ModifiedFeatures::clear(){

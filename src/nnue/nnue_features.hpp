@@ -69,6 +69,7 @@ struct ModifiedFeatures {
         type(CASTLING) {};
 
     bool has_features();
+    bool is_refresh();
     void clear();
 };
 
