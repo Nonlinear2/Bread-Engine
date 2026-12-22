@@ -269,7 +269,12 @@ void NnueBoard::AccumulatorsStack::clear_top_update(){
 }
 
 void NnueBoard::AccumulatorsStack::clear_top_update(Color color){
-    queued_updates[idx][color] = ModifiedFeatures();
+    top_update()[color].clear();
+}
+
+void NnueBoard::AccumulatorsStack::clear_top_update(){
+    clear_top_update(Color::WHITE);
+    clear_top_update(Color::BLACK);
 }
 
 void NnueBoard::AccumulatorsStack::pop(){
@@ -287,10 +292,10 @@ void NnueBoard::apply_lazy_updates(){
 
     int i_w = accumulators_stack.idx;
     int i_b = accumulators_stack.idx;
-    while (accumulators_stack.queued_updates[i_w][WHITE].valid())
+    while (accumulators_stack.queued_updates[i_w][WHITE].has_features())
         i_w--;
 
-    while (accumulators_stack.queued_updates[i_b][BLACK].valid())
+    while (accumulators_stack.queued_updates[i_b][BLACK].has_features())
         i_b--;
 
     int i = std::min(i_w, i_b);
@@ -307,13 +312,13 @@ void NnueBoard::apply_lazy_updates(){
         // white
         if (i >= i_w){
             NNUE::update_accumulator(prev_accs[WHITE], curr_accs[WHITE], curr_updates[WHITE]);
-            curr_updates[WHITE] = ModifiedFeatures();
+            curr_updates[WHITE] = ModifiedFeatures::none();
         }
 
         // black
         if (i >= i_b){
             NNUE::update_accumulator(prev_accs[BLACK], curr_accs[BLACK], curr_updates[BLACK]);
-            curr_updates[BLACK] = ModifiedFeatures();
+            curr_updates[BLACK] = ModifiedFeatures::none();
         }
     }
 }
