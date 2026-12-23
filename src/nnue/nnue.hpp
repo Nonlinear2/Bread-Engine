@@ -40,7 +40,7 @@ Layer 1
 extern int8_t l1_weights[BUCKETED_L1_WEIGHTS_SIZE];
 extern int32_t l1_bias[BUCKETED_L1_BIAS_SIZE];
 
-void run_L1(int8_t* input, int32_t* output, int bucket);
+void run_L1_sparse(uint8_t* input, int32_t* output, int bucket);
 
 /******
 Layer 2
@@ -53,7 +53,7 @@ extern int16_t nnz_lookup[256][8];
 
 bool model_loaded();
 
-int32_t run_L2(int16_t* input, int bucket);
+int32_t run_L2(int32_t* input, int bucket);
 
 void compute_accumulator(Accumulator& new_acc, const Features active_features);
 
