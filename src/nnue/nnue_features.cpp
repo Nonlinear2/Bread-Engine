@@ -1,7 +1,7 @@
 #include "nnue_features.hpp"
 
-bool ModifiedFeatures::has_features(){
-    return type != NONE;
+bool ModifiedFeatures::is_none(){
+    return type == NONE;
 }
 
 void ModifiedFeatures::clear(){

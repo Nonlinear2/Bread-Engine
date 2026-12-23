@@ -30,7 +30,7 @@ struct ModifiedFeatures {
     int removed_2;
 
     enum {
-        NONE, NORMAL, CAPTURE, CASTLING, REFRESH
+        NONE, NORMAL, CAPTURE, CASTLING, BUCKET_CHANGE
     } type;
 
     ModifiedFeatures():
@@ -46,7 +46,7 @@ struct ModifiedFeatures {
 
     static ModifiedFeatures refresh(){
         ModifiedFeatures features = ModifiedFeatures();
-        features.type = REFRESH;
+        features.type = BUCKET_CHANGE;
         return features;
     }
 
@@ -68,7 +68,7 @@ struct ModifiedFeatures {
         removed_2(removed_2),
         type(CASTLING) {};
 
-    bool has_features();
+    bool is_none();
     void clear();
 };
 

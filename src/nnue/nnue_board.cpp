@@ -63,32 +63,28 @@ bool NnueBoard::is_stalemate(){
     return movelist.empty();
 }
 
+bool NnueBoard::bucket_change(Piece piece, Move move, Color color){
+    if (piece.type() != PieceType::KING)
+        return false;
+
+    return move.typeOf() == Move::CASTLING
+        || ((move.from().file() < File::FILE_E) != (move.to().file() < File::FILE_E))
+        || (input_bucket(move.from(), color) != input_bucket(move.to(), color));
+}
+
 void NnueBoard::update_state(Move move, TranspositionTable& tt){
     Color stm = sideToMove();
 
-    if (accumulators_stack.top_update_is_refresh(Color::WHITE))
+    if (accumulators_stack.top_update()[WHITE].type == ModifiedFeatures::BUCKET_CHANGE)
         refresh_acc(Color::WHITE);
 
-    if (accumulators_stack.top_update_is_refresh(Color::BLACK))
+    if (accumulators_stack.top_update()[BLACK].type == ModifiedFeatures::BUCKET_CHANGE)
         refresh_acc(Color::BLACK);
-
-    bool king_move = at(move.from()).type() == PieceType::KING;
-
-    bool crosses_middle = king_move &&
-        ((move.from().file() < File::FILE_E) != (move.to().file() < File::FILE_E));
-
-    bool simple_bucket_change = king_move &&
-        (input_bucket(move.from(), sideToMove()) != input_bucket(move.to(), sideToMove()));
-
-    bool bucket_change = (king_move && (move.typeOf() == Move::CASTLING || crosses_middle || simple_bucket_change));
-
-    bool stm_refresh = accumulators_stack.top_update_is_refresh(stm) || bucket_change;
-    bool nstm_refresh = accumulators_stack.top_update_is_refresh(~stm);
 
     accumulators_stack.push_empty();
 
-    compute_top_update(move, stm, stm_refresh);
-    compute_top_update(move, ~stm, nstm_refresh);
+    compute_top_update(move, stm, bucket_change(at(move.from()), move, stm));
+    compute_top_update(move, ~stm, false);
 
     makeMove(move);
 
@@ -259,15 +255,6 @@ BothModifiedFeatures& NnueBoard::AccumulatorsStack::top_update(){
     return queued_updates[idx];
 }
 
-bool NnueBoard::AccumulatorsStack::top_update_is_refresh(Color color){
-    return top_update()[color].type == ModifiedFeatures::REFRESH;
-}
-
-void NnueBoard::AccumulatorsStack::clear_top_update(){
-    queued_updates[idx][0] = ModifiedFeatures();
-    queued_updates[idx][1] = ModifiedFeatures();
-}
-
 void NnueBoard::AccumulatorsStack::clear_top_update(Color color){
     top_update()[color].clear();
 }
@@ -282,20 +269,18 @@ void NnueBoard::AccumulatorsStack::pop(){
 }
 
 void NnueBoard::apply_lazy_updates(){
-    if (accumulators_stack.top_update_is_refresh(Color::WHITE)){
+    if (accumulators_stack.top_update()[WHITE].type == ModifiedFeatures::BUCKET_CHANGE)
         refresh_acc(Color::WHITE);
-    }
 
-    if (accumulators_stack.top_update_is_refresh(Color::BLACK)){
+    if (accumulators_stack.top_update()[BLACK].type == ModifiedFeatures::BUCKET_CHANGE)
         refresh_acc(Color::BLACK);
-    }
 
     int i_w = accumulators_stack.idx;
     int i_b = accumulators_stack.idx;
-    while (accumulators_stack.queued_updates[i_w][WHITE].has_features())
+    while (!accumulators_stack.queued_updates[i_w][WHITE].is_none())
         i_w--;
 
-    while (accumulators_stack.queued_updates[i_b][BLACK].has_features())
+    while (!accumulators_stack.queued_updates[i_b][BLACK].is_none())
         i_b--;
 
     int i = std::min(i_w, i_b);

@@ -37,6 +37,8 @@ class NnueBoard: public Board {
     bool legal(Move move);
     bool is_stalemate();
 
+    bool bucket_change(Piece piece, Move move, Color color);
+
     void update_state(Move move, TranspositionTable& tt);
 
     void restore_state(Move move);
@@ -56,7 +58,6 @@ class NnueBoard: public Board {
         Accumulators& push_empty();
         Accumulators& top();
         BothModifiedFeatures& top_update();
-        bool top_update_is_refresh(Color color);
         void clear_top_update(Color color);
         void clear_top_update();
         void pop();
