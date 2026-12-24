@@ -1066,7 +1066,7 @@ int Engine::qsearch(int alpha, int beta, int depth, Stack* ss){
     }
 
     assert(!pos.isInsufficientMaterial());
-    if (capture_gen.index() == 0 && (in_check || pos.is_stalemate())){
+    if (capture_gen.index() == 0 && (in_check || pos.is_stalemate_unsafe())){
         if (in_check)
             stand_pat = pos_to_root_mate_value(-MATE_VALUE, ply);
         else

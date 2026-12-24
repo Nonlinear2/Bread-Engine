@@ -35,7 +35,7 @@ class NnueBoard: public Board {
     void synchronize();
 
     bool legal(Move move);
-    bool is_stalemate();
+    bool is_stalemate_unsafe();
 
     void update_state(Move move, TranspositionTable& tt);
 
