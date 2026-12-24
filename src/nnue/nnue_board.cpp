@@ -57,13 +57,8 @@ bool NnueBoard::legal(Move move){
     return std::find(legal.begin(), legal.end(), move) != legal.end();
 }
 
-bool NnueBoard::is_stalemate_unsafe(){ // does not detect all stalemates
-    if (hasNonPawnMaterial(sideToMove()))
-        return false;
-
-    Movelist movelist;
-    movegen::legalmoves(movelist, *this);
-    return movelist.empty();
+bool NnueBoard::is_stalemate_unsafe(){
+    return false;
 }
 
 void NnueBoard::update_state(Move move, TranspositionTable& tt){
