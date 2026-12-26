@@ -37,9 +37,15 @@ class NnueBoard: public Board {
     bool legal(Move move);
     bool is_stalemate();
 
+    bool bucket_change(Piece piece, Move move, Color color);
+
     void update_state(Move move, TranspositionTable& tt);
 
     void restore_state(Move move);
+
+    void refresh_acc(Color color);
+
+    void apply_lazy_updates();
 
     int evaluate(bool trace = false);
 
@@ -52,12 +58,12 @@ class NnueBoard: public Board {
         Accumulators& push_empty();
         Accumulators& top();
         BothModifiedFeatures& top_update();
-        void clear_top_update();
         void clear_top_update(Color color);
+        void clear_top_update();
         void pop();
-        void apply_lazy_updates();
 
         private:
+        // vectors to be stored on the heap. stack and queued updates are decoupled for contiguous storage of updates.
         std::vector<Accumulators> stack = std::vector<Accumulators>(MAX_PLY + 1);
         std::vector<BothModifiedFeatures> queued_updates = std::vector<BothModifiedFeatures>(MAX_PLY + 1);
         int idx;
@@ -72,7 +78,7 @@ class NnueBoard: public Board {
     // accessed by [bucket][stm][mirrored]
     std::array<std::array<std::array<FinnyEntry, 2>, 2>, NUM_INPUT_BUCKETS> finny_table;
 
-    void compute_top_update(Move move, Color persp);
+    void compute_top_update(Move move, Color persp, bool refresh);
     std::pair<Features,Features> get_modified_features(
         Color stm, const AllBitboards& prev_pos, const NnueBoard& new_pos);
 };
