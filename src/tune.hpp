@@ -5,7 +5,7 @@
 #include <set>
 #include <stdexcept>
 
-// #define IS_TUNE 1
+#define IS_TUNE 1
 
 namespace SPSA {
 
@@ -82,3 +82,6 @@ inline int get_value(const std::string& name){
 #endif
 
 #define UNACTIVE_TUNEABLE(name, type, value, min, max, c, r) constexpr type name = value;
+
+#define UNACTIVE_TUNEABLE_ARRAY(name, SIZE, init, min, max, c, r) \
+    constexpr std::array<int, SIZE> name = init();

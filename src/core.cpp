@@ -59,7 +59,11 @@ UNACTIVE_TUNEABLE(corr_2, int, 282, 0, 10000, 53, 0.002);
 UNACTIVE_TUNEABLE(corr_3, int, 264, 0, 10000, 46, 0.002);
 UNACTIVE_TUNEABLE(corr_4, int, 156, 0, 10000, 35, 0.002);
 UNACTIVE_TUNEABLE(corr_5, int, 249, 0, 10000, 48, 0.002);
-UNACTIVE_TUNEABLE(corr_6, int, 870, 0, 10000, 120, 0.002);
+TUNEABLE(corr_6, int, 171, 0, 10000, 34, 0.002);
+TUNEABLE(corr_7, int, 870, 0, 10000, 120, 0.002);
+TUNEABLE(corr_8, int, 128, 0, 10000, 26, 0.002);
+TUNEABLE(corr_9, int, 128, 0, 10000, 26, 0.002);
+TUNEABLE(corr_10, int, 128, 0, 10000, 26, 0.002);
 UNACTIVE_TUNEABLE(de_1, int, 57, 0, 10000, 11, 0.002);
 
 constexpr std::array<int, LMR_TABLE_SIZE> get_lmr_table(){
@@ -114,7 +118,7 @@ constexpr std::array<int, LMR_TABLE_SIZE> get_lmr_table(){
     };
 }
 
-TUNEABLE_ARRAY(lmr_table, LMR_TABLE_SIZE, get_lmr_table,
+UNACTIVE_TUNEABLE_ARRAY(lmr_table, LMR_TABLE_SIZE, get_lmr_table,
                -8000, 15000, 300, 0.002)
 
 int nnue_evaluate(NnueBoard& pos){
@@ -877,13 +881,13 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
         && (max_value > ss->static_eval) == (best_move != Move::NO_MOVE))
     {
         Color stm = pos.sideToMove();
-        int bonus = std::clamp((max_value - ss->static_eval) * depth/6, -corr_6, corr_6);
+        int bonus = std::clamp(corr_6 * (max_value - ss->static_eval) * depth / 1024, -corr_7, corr_7);
 
         pawn_corrhist.apply_bonus(pawn_corrhist.get(stm, pos.get_pawn_key()), bonus);
-        minor_corrhist.apply_bonus(minor_corrhist.get(stm, pos.get_minor_key()), bonus);
-        major_corrhist.apply_bonus(major_corrhist.get(stm, pos.get_major_key()), bonus);
-        nonpawn_corrhist[stm].apply_bonus(nonpawn_corrhist[stm].get(stm, pos.get_nonpawn_key(stm)), bonus);
-        nonpawn_corrhist[stm].apply_bonus(nonpawn_corrhist[stm].get(~stm, pos.get_nonpawn_key(~stm)), bonus);
+        minor_corrhist.apply_bonus(minor_corrhist.get(stm, pos.get_minor_key()), corr_8 * bonus / 128);
+        major_corrhist.apply_bonus(major_corrhist.get(stm, pos.get_major_key()), corr_9 * bonus / 128);
+        nonpawn_corrhist[stm].apply_bonus(nonpawn_corrhist[stm].get(stm, pos.get_nonpawn_key(stm)), corr_10 * bonus / 128);
+        nonpawn_corrhist[stm].apply_bonus(nonpawn_corrhist[stm].get(~stm, pos.get_nonpawn_key(~stm)), corr_10 * bonus / 128);
     }
 
     // early return without storing the eval in the TT
