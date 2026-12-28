@@ -227,7 +227,8 @@ std::pair<std::string, std::string> Engine::get_pv_pmove(){
         TEntry* _ = nullptr;
         TTData transposition = tt.probe(is_hit, _, pv_visitor.hash(), false);
         if (transposition.move == Move::NO_MOVE || pv_visitor.isRepetition(2)
-            || pv_visitor.isHalfMoveDraw() || pv_visitor.isInsufficientMaterial())
+            || pv_visitor.isHalfMoveDraw() || pv_visitor.isInsufficientMaterial()
+            || !pv_visitor.isLegal(transposition.move))
             break;
 
         if (i == 1)
