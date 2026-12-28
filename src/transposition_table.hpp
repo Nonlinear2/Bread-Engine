@@ -46,6 +46,8 @@ struct TEntry {
 struct alignas(32) Cluster {
     TEntry entries[TT_ENTRIES_PER_CLUSTER];
     int8_t _pad[2];
+
+    Cluster(){};
 };
 
 struct TTData {
@@ -78,8 +80,6 @@ class TranspositionTable {
     void info();
 
     void allocateMB(int new_size, int num_threads = 1);
-
-    TEntry* get_entry(uint64_t zobrist);
 
     Cluster* index(uint64_t hash);
 

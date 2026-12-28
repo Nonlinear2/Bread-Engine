@@ -80,19 +80,15 @@ void TranspositionTable::allocateMB(int new_size, int num_threads){
     clear(num_threads);
 }
 
-
-///////
-
-
-void TranspositionTable::increase_age(){
-    age++;
-    age %= MAX_AGE;
-}
-
 Cluster* TranspositionTable::index(uint64_t hash){
     return &clusters[
         static_cast<std::uint64_t>((static_cast<unsigned __int128>(hash) * static_cast<unsigned __int128>(num_clusters)) >> 64)
     ];
+}
+
+void TranspositionTable::increase_age(){
+    age++;
+    age %= MAX_AGE;
 }
 
 TTData TranspositionTable::probe(bool& is_hit, TEntry*& new_entry, uint64_t zobrist, bool pv){
@@ -120,53 +116,6 @@ TTData TranspositionTable::probe(bool& is_hit, TEntry*& new_entry, uint64_t zobr
     }
     assert(new_entry != nullptr);
 
-//////////
-
-
-// TEntry* TranspositionTable::get_entry(uint64_t zobrist){
-//     assert((size & (size - 1)) == 0);
-//     return &entries[zobrist & (size - 1)];
-// }
-
-void TranspositionTable::store(uint64_t zobrist, int value, int static_eval, int depth,
-                               Move move, TFlag flag, int move_number, bool ttpv){
-
-    assert(move != Move::NULL_MOVE);
-
-    // no need to store the side to move, as it is in the zobrist hash.
-    TEntry* entry = get_entry(zobrist);
-
-    // we replace the old entry if:
-    // - the old entry is empty
-    // - the old entry is more than 4 moves older than the recent entry
-    // - the new depth is greater than the old depth
-    // - the new depth is nonzero and an exact entry
-    if (move_number / 2 > entry->move_number() + 2 ||
-        depth > entry->depth - 1 - 2*ttpv || // this will be true if the old entry is empty
-        (depth != DEPTH_QSEARCH && flag == TFlag::EXACT))
-    {
-        // add move if the old entry didn't hold the same position or if the new move is better
-        if (entry->zobrist_hash != zobrist || move != Move::NO_MOVE)
-            entry->move = move.move();
-
-        entry->zobrist_hash = zobrist;
-        entry->value = value;
-        entry->static_eval = static_eval;
-        entry->depth = depth;
-        entry->move_num_tflag_ttpv = (static_cast<uint8_t>(move_number / 2) << 3) | (static_cast<uint8_t>(flag) << 1) | ttpv;
-    };
-}
-
-TTData TranspositionTable::probe(bool& is_hit, uint64_t zobrist, bool pv){
-    TEntry* entry = get_entry(zobrist);
-    is_hit = (entry->zobrist_hash == zobrist);
-
-    if (is_hit)
-        return TTData(new_entry, pv);
-    else
-        return TTData();
-}
-
 void TranspositionTable::clear(int num_threads){
     age = 0;
     std::lock_guard<std::mutex> lock(clear_mutex);
@@ -177,9 +126,10 @@ void TranspositionTable::clear(int num_threads){
         size_t begin = size * i / num_threads;
         size_t end = size * (i + 1) / num_threads;
 
-        for (size_t i = 0; i < num_clusters; i++) {
-            for (auto& entry: clusters[i].entries)
-                entry = TEntry();
+        // for (size_t i = 0; i < num_clusters; i++) {
+        //     for (auto& entry: clusters[i].entries)
+        //         entry = TEntry();
+        // }
 
         threads.emplace_back(std::thread(
             [this, begin, end] { std::fill(entries + begin, entries + end, TEntry{}); }
