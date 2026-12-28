@@ -9,12 +9,12 @@ TranspositionTable::~TranspositionTable(){
 };
 
 void TranspositionTable::info(){
-    int used = 0;
-    int num_move = 0;
-    int num_depth_zero = 0;
-    int num_exact = 0;
-    int num_upper = 0;
-    int num_lower = 0;
+    size_t used = 0;
+    size_t num_move = 0;
+    size_t num_depth_zero = 0;
+    size_t num_exact = 0;
+    size_t num_upper = 0;
+    size_t num_lower = 0;
 
     for (int i = 0; i < num_clusters; i++){
         Cluster cluster = clusters[i];
