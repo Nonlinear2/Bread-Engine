@@ -65,15 +65,15 @@ void TranspositionTable::allocateMB(int new_size, int num_threads){
     assert(new_size >= 2);
     assert((new_size & (new_size - 1)) == 0); // make sure the size is a power of 2
 
-    new_size_mb = std::max(new_size_mb, TT_MIN_SIZE);
-    new_size_mb = std::min(new_size_mb, TT_MAX_SIZE);
+    new_size = std::max(new_size, TT_MIN_SIZE);
+    new_size = std::min(new_size, TT_MAX_SIZE);
 
     // closest power of 2 to 1'000'000 / 32 is 2^15 = 32768
     assert(sizeof(Cluster) == 32);
     constexpr int clusters_per_mb = 32768;
-    num_clusters = new_size_mb * clusters_per_mb;
+    num_clusters = new_size * clusters_per_mb;
     num_entries = 3 * num_clusters;
-    size_mb = new_size_mb;
+    size_mb = new_size;
 
     delete[] clusters;
     clusters = new Cluster[num_clusters];
@@ -115,24 +115,19 @@ TTData TranspositionTable::probe(bool& is_hit, TEntry*& new_entry, uint64_t zobr
         }
     }
     assert(new_entry != nullptr);
+}
 
 void TranspositionTable::clear(int num_threads){
     age = 0;
-    std::lock_guard<std::mutex> lock(clear_mutex);
 
     std::vector<std::thread> threads;
     threads.reserve(num_threads);
     for (size_t i = 0; i < num_threads; i++) {
-        size_t begin = size * i / num_threads;
-        size_t end = size * (i + 1) / num_threads;
-
-        // for (size_t i = 0; i < num_clusters; i++) {
-        //     for (auto& entry: clusters[i].entries)
-        //         entry = TEntry();
-        // }
+        size_t begin = num_clusters * i / num_threads;
+        size_t end = num_clusters * (i + 1) / num_threads;
 
         threads.emplace_back(std::thread(
-            [this, begin, end] { std::fill(entries + begin, entries + end, TEntry{}); }
+             [this, begin, end] { std::fill(clusters + begin, clusters + end, Cluster{}); }
         ));
     }
     for (size_t i = 0; i < num_threads; i++) {

@@ -46,8 +46,6 @@ struct TEntry {
 struct alignas(32) Cluster {
     TEntry entries[TT_ENTRIES_PER_CLUSTER];
     int8_t _pad[2];
-
-    Cluster(){};
 };
 
 struct TTData {
