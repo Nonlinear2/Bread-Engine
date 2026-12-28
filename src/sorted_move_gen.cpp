@@ -194,7 +194,7 @@ bool SortedMoveGen<MoveGenType>::next(Move& move){
         case TT_MOVE:
             ++stage;
 
-            if (tt_move != Move::NO_MOVE && pos.legal(tt_move)){
+            if (tt_move != Move::NO_MOVE && pos.isLegal(tt_move)){
                 move = tt_move;
                 move_idx++;
                 return true;
