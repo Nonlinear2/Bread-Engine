@@ -268,6 +268,7 @@ Move Engine::iterative_deepening(SearchLimit limit_){
     tb_hits = 0;
     seldepth = 0;
     root_depth = 0;
+    root_ply = pos.fullMoveNumber();
 
     root_moves.clear();
 
@@ -905,7 +906,7 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
 
     if (excluded_move == Move::NO_MOVE)
         tt.store(zobrist_hash, to_tt(max_value, ply), uncorrected_static_eval, depth, best_move,
-            node_type, pos.fullMoveNumber(), transposition.ttpv);
+            node_type, root_ply, transposition.ttpv);
 
     return max_value;
 }
@@ -1004,7 +1005,7 @@ int Engine::qsearch(int alpha, int beta, int depth, Stack* ss){
         if (stand_pat >= beta){
             if (!is_hit)
                 tt.store(zobrist_hash, to_tt(stand_pat, ply), uncorrected_static_eval,
-                    DEPTH_QSEARCH, Move::NO_MOVE, TFlag::LOWER_BOUND, pos.fullMoveNumber(), transposition.ttpv);
+                    DEPTH_QSEARCH, Move::NO_MOVE, TFlag::LOWER_BOUND, root_ply, transposition.ttpv);
             return stand_pat;
         }
 
@@ -1087,7 +1088,7 @@ int Engine::qsearch(int alpha, int beta, int depth, Stack* ss){
         }
 
         tt.store(zobrist_hash, to_tt(stand_pat, ply), NO_VALUE, DEPTH_QSEARCH,
-            Move::NO_MOVE, TFlag::EXACT, pos.fullMoveNumber(), transposition.ttpv);
+            Move::NO_MOVE, TFlag::EXACT, root_ply, transposition.ttpv);
         return stand_pat;
     }
 
@@ -1102,7 +1103,7 @@ int Engine::qsearch(int alpha, int beta, int depth, Stack* ss){
         tt.store(zobrist_hash, to_tt(max_value, ply),
             uncorrected_static_eval, DEPTH_QSEARCH, best_move,
             max_value >= beta ? TFlag::LOWER_BOUND : TFlag::UPPER_BOUND,
-            pos.fullMoveNumber(), transposition.ttpv);
+            root_ply, transposition.ttpv);
 
     return max_value;
 }

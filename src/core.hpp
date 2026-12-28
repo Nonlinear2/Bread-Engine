@@ -53,6 +53,7 @@ class Engine {
     int64_t tb_hits = 0;
     int64_t seldepth = 0;
     int root_depth = 0;
+    int root_ply = 0;
 
     Stack stack[MAX_PLY + STACK_PADDING_SIZE] = {};
     Stack* root_ss = stack + 2;
