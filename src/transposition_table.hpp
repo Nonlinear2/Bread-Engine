@@ -49,7 +49,6 @@ struct alignas(32) Cluster {
 };
 
 struct TTData {
-    TEntry* entry_ptr       = nullptr;
     int value               = NO_VALUE;
     int static_eval         = NO_VALUE;
     Move move               = Move::NO_MOVE;

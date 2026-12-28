@@ -168,7 +168,7 @@ void TEntry::store(uint64_t zobrist, int value, int static_eval, int depth,
     // - the old entry is more than 4 moves older than the recent entry
     // - the new depth is greater than the old depth
     // - the new depth is nonzero and an exact entry
-    if (flag == TFlag::EXACT 
+    if ((depth != DEPTH_QSEARCH && flag == TFlag::EXACT)
         || this->zobrist_hash != (uint16_t)zobrist
         || age != this->age()
         || depth > this->depth - 1 - 2*ttpv) // this will be true if the old entry is empty
