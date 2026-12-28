@@ -16,7 +16,7 @@ void TranspositionTable::info(){
     size_t num_upper = 0;
     size_t num_lower = 0;
 
-    for (int i = 0; i < num_clusters; i++){
+    for (size_t i = 0; i < num_clusters; i++){
         Cluster cluster = clusters[i];
         for (TEntry& entry: cluster.entries){
             if (entry.zobrist_hash != 0){
@@ -70,7 +70,7 @@ void TranspositionTable::allocateMB(int new_size, int num_threads){
 
     // closest power of 2 to 1'000'000 / 32 is 2^15 = 32768
     assert(sizeof(Cluster) == 32);
-    constexpr int clusters_per_mb = 32768;
+    constexpr size_t clusters_per_mb = 32768;
     num_clusters = new_size * clusters_per_mb;
     num_entries = 3 * num_clusters;
     size_mb = new_size;
@@ -99,15 +99,21 @@ TTData TranspositionTable::probe(bool& is_hit, TEntry*& new_entry, uint64_t zobr
     int worst_value = ENGINE_MAX_DEPTH; // 32 is max tt move number 
 
     for (TEntry& candidate: index(zobrist)->entries){
+        if (candidate.flag() == TFlag::NO_FLAG){
+            new_entry = &candidate;
+            return TTData();
+        }
+
         if (candidate.zobrist_hash == (uint16_t)zobrist){
             is_hit = true;
-            return TTData(&candidate, pv);
+            new_entry = &candidate;
+            return TTData(new_entry, pv);
         }
 
         int relative_age = (MAX_AGE + age - candidate.age()) % MAX_AGE;
         int candidate_value = candidate.depth - 4*relative_age;
 
-        if (candidate_value < worst_value){
+        if (candidate_value <= worst_value){
             worst_value = candidate_value;
             new_entry = &candidate;
         }

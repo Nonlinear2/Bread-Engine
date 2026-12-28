@@ -265,7 +265,8 @@ Move Engine::iterative_deepening(SearchLimit limit_){
     engine_color = pos.sideToMove();
 
     killer_moves.clear();
-    tt.increase_age();
+    if (is_main_thread)
+        tt.increase_age();
 
     nodes = 0;
     tb_hits = 0;
