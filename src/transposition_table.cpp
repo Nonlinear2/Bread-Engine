@@ -98,12 +98,10 @@ TTData TranspositionTable::probe(bool& is_hit, TEntry*& new_entry, uint64_t zobr
 
     int worst_value = ENGINE_MAX_DEPTH; // 32 is max tt move number 
 
-    Cluster* cluster = index(zobrist);
-    for (TEntry& candidate: cluster->entries){
+    for (TEntry& candidate: index(zobrist)->entries){
         if (candidate.zobrist_hash == (uint16_t)zobrist){
-            new_entry = &candidate;
             is_hit = true;
-            break;
+            return TTData(&candidate, pv);
         }
 
         int relative_age = (MAX_AGE + age - candidate.age()) % MAX_AGE;
@@ -115,6 +113,8 @@ TTData TranspositionTable::probe(bool& is_hit, TEntry*& new_entry, uint64_t zobr
         }
     }
     assert(new_entry != nullptr);
+
+    return TTData();
 }
 
 void TranspositionTable::clear(int num_threads){
