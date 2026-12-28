@@ -26,6 +26,7 @@ struct Stack {
     Piece moved_piece = Piece::NONE;
     int static_eval = NO_VALUE;
     int reduction = 0;
+    int depth = 0;
 };
 
 class KillerMoves {
@@ -49,10 +50,11 @@ enum LimitType {
 class SearchLimit {
     public:
     SearchLimit() {};
-    SearchLimit(LimitType type, int value): type(type), value(value) {};
-    
+    SearchLimit(LimitType type, int value): type(type), value(value), soft_value(value) {};
+
     LimitType type;
     int value;
+    int soft_value;
 };
 
 int root_to_pos_mate_value(int value, int ply);

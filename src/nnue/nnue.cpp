@@ -1,74 +1,4 @@
 #include "nnue.hpp"
- 
-#if !defined(_MSC_VER)
-    constexpr
-#endif
-    int
-    lsb(uint32_t bits) {
-    assert(bits != 0);
-#if __cplusplus >= 202002L
-    return std::countr_zero(bits);
-#else
-#if defined(__GNUC__)
-    return __builtin_ctzll(bits);
-#elif defined(_MSC_VER)
-    unsigned long idx;
-    _BitScanForward64(&idx, bits);
-    return static_cast<int>(idx);
-#else
-#error "Compiler not supported."
-#endif
-#endif
-}
-
-#ifdef _WIN32
-    #define INCBIN_SECTION ".rdata, \"dr\""
-#elif defined __APPLE__
-    #define INCBIN_SECTION "__TEXT,__const"
-#else
-    #define INCBIN_SECTION ".rodata"
-#endif
-
-#define STR2(x) #x
-#define STR(x) STR2(x)
-
-// credit: https://gist.github.com/mmozeiko/ed9655cf50341553d282
-#define INCBIN(name, file) \
-    __asm__(".section " INCBIN_SECTION "\n" \
-            ".global " STR(name) "_start\n" \
-            ".balign 32\n" \
-            STR(name) "_start:\n" \
-            ".incbin \"" file "\"\n" \
-            \
-            ".global " STR(name) "_end\n" \
-            ".balign 1\n" \
-            STR(name) "_end:\n" \
-            ".byte 0\n" \
-    ); \
-
-INCBIN(ft_weights, bread_NNUE_MODEL_PATH "/feature_transformer/weights.bin");
-INCBIN(ft_bias, bread_NNUE_MODEL_PATH "/feature_transformer/bias.bin");
-
-INCBIN(l1_weights, bread_NNUE_MODEL_PATH "/layer_1/weights.bin");
-INCBIN(l1_bias, bread_NNUE_MODEL_PATH "/layer_1/bias.bin");
-
-INCBIN(l2_weights, bread_NNUE_MODEL_PATH "/layer_2/weights.bin");
-INCBIN(l2_bias, bread_NNUE_MODEL_PATH "/layer_2/bias.bin");
-
-extern "C" {
-    extern const int16_t ft_weights_start[];
-    extern const int16_t ft_bias_start[];
-
-    extern const int8_t l1_weights_start[];
-    extern const int32_t l1_bias_start[];
-
-    extern const int16_t l2_weights_start[];
-    extern const int32_t l2_bias_start[];
-};
-
-bool ModifiedFeatures::valid() const {
-    return added_1 != -1 && removed_1 != -1;
-}
 
 /******************
 NNUE implementation
@@ -76,128 +6,27 @@ NNUE implementation
 
 namespace NNUE {
 
-int16_t* ft_weights = nullptr;
-int16_t* ft_bias    = nullptr;
+alignas(32) int16_t ft_weights[FT_WEIGHTS_SIZE] = {};
+alignas(32) int16_t ft_bias[FT_BIAS_SIZE] = {};
 
-int8_t* l1_weights = nullptr;
-int32_t* l1_bias    = nullptr;
+alignas(32) int8_t l1_weights[BUCKETED_L1_WEIGHTS_SIZE] = {};
+alignas(32) int32_t l1_bias[BUCKETED_L1_BIAS_SIZE] = {};
 
-int16_t* l2_weights = nullptr;
-int32_t* l2_bias    = nullptr;
-
-alignas(32) uint8_t ft_clamped_output[L1_INPUT_SIZE];
-
-alignas(32) int32_t l1_output[L1_OUTPUT_SIZE];
-alignas(32) int16_t l1_clamped_output[L1_OUTPUT_SIZE];
+alignas(32) int16_t l2_weights[BUCKETED_L2_WEIGHTS_SIZE] = {};
+alignas(32) int32_t l2_bias[BUCKETED_L2_BIAS_SIZE]= {};
 
 alignas(32) int16_t nnz_lookup[256][8];
 
-void load_model(){
-    // feature transformer
-    for (int a = 0; a < INPUT_SIZE; a++){
-        for (int j = 0; j < ACC_SIZE / 2; j++){
-            ft_weights[a * ACC_SIZE + j] = ft_weights_start[a * ACC_SIZE + FT_PERMUTATION[j]];
-            ft_weights[a * ACC_SIZE + ACC_SIZE / 2 + j] = ft_weights_start[a * ACC_SIZE + ACC_SIZE / 2 + FT_PERMUTATION[j]];
-        }
-    }
-
-    for (int j = 0; j < ACC_SIZE / 2; j++){
-        ft_bias[j] = ft_bias_start[FT_PERMUTATION[j]];
-        ft_bias[ACC_SIZE / 2 + j] = ft_bias_start[ACC_SIZE / 2 + FT_PERMUTATION[j]];
-    }
-
-    // layer 1
-    std::vector<int8_t> permuted_l1(BUCKETED_L1_WEIGHTS_SIZE);
-
-    for (int bucket = 0; bucket < NUM_OUTPUT_BUCKETS; bucket++){
-        for (int row = 0; row < L1_OUTPUT_SIZE; row++){
-            for (int col = 0; col < ACC_SIZE / 2; col++){
-                permuted_l1[bucket * L1_WEIGHTS_SIZE + row * L1_INPUT_SIZE + col] =
-                    l1_weights_start[bucket * L1_WEIGHTS_SIZE + row * L1_INPUT_SIZE + FT_PERMUTATION[col]];
-
-                permuted_l1[bucket * L1_WEIGHTS_SIZE + row * L1_INPUT_SIZE + ACC_SIZE / 2 + col] =
-                    l1_weights_start[bucket * L1_WEIGHTS_SIZE + row * L1_INPUT_SIZE + ACC_SIZE / 2 + FT_PERMUTATION[col]];
-            }
-        }
-    }
-
-    // permute weights
-    int idx = 0;
-    for (int bucket = 0; bucket < NUM_OUTPUT_BUCKETS; bucket++)
-        for (int row_block = 0; row_block < L1_OUTPUT_SIZE; row_block += INT32_PER_REG)
-            for (int col_block = 0; col_block < L1_INPUT_SIZE; col_block += 4)
-                for (int m = 0; m < INT32_PER_REG; m++)                 // row within block
-                    for (int n = 0; n < 4; n++)                         // col within block
-                        l1_weights[idx++] = permuted_l1[
-                            bucket * L1_WEIGHTS_SIZE
-                            + (row_block + m) * L1_INPUT_SIZE
-                            + (col_block + n)
-                        ];
-
-    for (int i = 0; i < BUCKETED_L1_BIAS_SIZE; i++)
-        l1_bias[i] = l1_bias_start[i] >> 1;
-
-    // layer 2
-    for (int i = 0; i < BUCKETED_L2_WEIGHTS_SIZE; i++){
-        l2_weights[i] = l2_weights_start[i];
-    }
-    for (int i = 0; i < BUCKETED_L2_BIAS_SIZE; i++){
-        l2_bias[i] = l2_bias_start[i];
-    }
-};
-
-void init(){
-    ft_weights = static_cast<int16_t*>(
-        operator new[](sizeof(int16_t)*L0_WEIGHTS_SIZE, std::align_val_t{32})
-    );
-    ft_bias = static_cast<int16_t*>(
-        operator new[](sizeof(int16_t)*L0_BIAS_SIZE, std::align_val_t{32})
-    );
-
-    l1_weights = static_cast<int8_t*>(
-        operator new[](sizeof(int8_t)*BUCKETED_L1_WEIGHTS_SIZE, std::align_val_t{32})
-    );
-    l1_bias = static_cast<int32_t*>(
-        operator new[](sizeof(int32_t)*BUCKETED_L1_BIAS_SIZE, std::align_val_t{32})
-    );
-
-    l2_weights = static_cast<int16_t*>(
-        operator new[](sizeof(int16_t)*BUCKETED_L2_WEIGHTS_SIZE, std::align_val_t{32})
-    );
-    l2_bias = static_cast<int32_t*>(
-        operator new[](sizeof(int32_t)*BUCKETED_L2_BIAS_SIZE, std::align_val_t{32})
-    );
-
-    load_model();
-
-    for (int i = 0; i < 256; i++){
-        for (int j = 0; j < 8; j++){
-            nnz_lookup[i][j] = 0;
-        }
-    }
-
-    for (int i = 0; i < 256; i++){
-        int j = 0;
-        uint8_t bits = i;
-        while (bits){
-            nnz_lookup[i][j++] = lsb(bits);
-            bits &= bits - 1;
-        }
-    }
-};
-
-void cleanup(){
-    operator delete[](ft_weights, std::align_val_t(32));
-    operator delete[](ft_bias, std::align_val_t(32));
-
-    operator delete[](l1_weights, std::align_val_t(32));
-    operator delete[](l1_bias, std::align_val_t(32));
-
-    operator delete[](l2_weights, std::align_val_t(32));
-    operator delete[](l2_bias, std::align_val_t(32));
-};
+bool model_loaded(){
+    for (int i = 0; i < FT_BIAS_SIZE; i++)
+        if (ft_bias[i] != 0)
+            return true;
+    return false;
+}
 
 void compute_accumulator(Accumulator& new_acc, const Features active_features){
+    assert(model_loaded());
+
     for (int i = 0; i < ACC_SIZE; i += INT16_PER_REG){
         auto r = load_epi16(&ft_bias[i]);
 
@@ -209,42 +38,44 @@ void compute_accumulator(Accumulator& new_acc, const Features active_features){
 };
 
 void update_accumulator(Accumulator& prev_acc, Accumulator& new_acc, const ModifiedFeatures& m_features){
-    assert(m_features.valid());
+    assert(model_loaded());
+
+    assert(!m_features.is_none());
     constexpr int CHUNK_SIZE = NUM_AVX_REGISTERS * INT16_PER_REG;
 
     switch (m_features.type)
     {
     case ModifiedFeatures::NORMAL:
-        for (int j = 0; j < ACC_SIZE; j += CHUNK_SIZE){
-            auto* prev = &prev_acc[j];
-            auto* out  = &new_acc[j];
-            auto* w_add = &ft_weights[m_features.added_1 * ACC_SIZE + j];
-            auto* w_rem = &ft_weights[m_features.removed_1 * ACC_SIZE + j];
+    {
+        auto* prev = &prev_acc[0];
+        auto* out  = &new_acc[0];
+        auto* w_add = &ft_weights[m_features.added_1 * ACC_SIZE];
+        auto* w_rem = &ft_weights[m_features.removed_1 * ACC_SIZE];
 
-            for (int i = 0; i < CHUNK_SIZE; i += INT16_PER_REG * 4){ // process 4 registers at once
-                
-                auto r1 = load_epi16(prev + i);
-                auto r2 = load_epi16(prev + i + INT16_PER_REG);
-                auto r3 = load_epi16(prev + i + INT16_PER_REG*2);
-                auto r4 = load_epi16(prev + i + INT16_PER_REG*3);
+        for (int i = 0; i < ACC_SIZE; i += INT16_PER_REG * 4){ // process 4 registers at once
+            
+            auto r1 = load_epi16(prev + i);
+            auto r2 = load_epi16(prev + i + INT16_PER_REG);
+            auto r3 = load_epi16(prev + i + INT16_PER_REG*2);
+            auto r4 = load_epi16(prev + i + INT16_PER_REG*3);
 
-                r1 = add_epi16(r1, load_epi16(w_add + i));
-                r2 = add_epi16(r2, load_epi16(w_add + i + INT16_PER_REG));
-                r3 = add_epi16(r3, load_epi16(w_add + i + INT16_PER_REG*2));
-                r4 = add_epi16(r4, load_epi16(w_add + i + INT16_PER_REG*3));
+            r1 = add_epi16(r1, load_epi16(w_add + i));
+            r2 = add_epi16(r2, load_epi16(w_add + i + INT16_PER_REG));
+            r3 = add_epi16(r3, load_epi16(w_add + i + INT16_PER_REG*2));
+            r4 = add_epi16(r4, load_epi16(w_add + i + INT16_PER_REG*3));
 
-                r1 = sub_epi16(r1, load_epi16(w_rem + i));
-                r2 = sub_epi16(r2, load_epi16(w_rem + i + INT16_PER_REG));
-                r3 = sub_epi16(r3, load_epi16(w_rem + i + INT16_PER_REG*2));
-                r4 = sub_epi16(r4, load_epi16(w_rem + i + INT16_PER_REG*3));
+            r1 = sub_epi16(r1, load_epi16(w_rem + i));
+            r2 = sub_epi16(r2, load_epi16(w_rem + i + INT16_PER_REG));
+            r3 = sub_epi16(r3, load_epi16(w_rem + i + INT16_PER_REG*2));
+            r4 = sub_epi16(r4, load_epi16(w_rem + i + INT16_PER_REG*3));
 
-                store_epi16(out + i, r1);
-                store_epi16(out + i + INT16_PER_REG, r2);
-                store_epi16(out + i + INT16_PER_REG*2, r3);
-                store_epi16(out + i + INT16_PER_REG*3, r4);
-            }
+            store_epi16(out + i, r1);
+            store_epi16(out + i + INT16_PER_REG, r2);
+            store_epi16(out + i + INT16_PER_REG*2, r3);
+            store_epi16(out + i + INT16_PER_REG*3, r4);
         }
         break;
+    }
     case ModifiedFeatures::CAPTURE:
         for (int j = 0; j < ACC_SIZE; j += CHUNK_SIZE){
             auto* prev = &prev_acc[j];
@@ -288,12 +119,18 @@ void update_accumulator(Accumulator& prev_acc, Accumulator& new_acc, const Modif
             }
         }
         break;
+    case ModifiedFeatures::BUCKET_CHANGE:
+    case ModifiedFeatures::NONE:
+        assert(false);
+        break;
     }
 }
 
 void update_accumulator(Accumulator& prev_acc, Accumulator& new_acc,
         const Features& added_features,
         const Features& removed_features){
+
+    assert(model_loaded());
 
     vec_int16 registers[NUM_AVX_REGISTERS];
     constexpr int CHUNK_SIZE = NUM_AVX_REGISTERS * INT16_PER_REG;
@@ -385,6 +222,7 @@ void update_accumulator(Accumulator& prev_acc, Accumulator& new_acc,
 // -> accumulate for nnz chunks, and get output.
 
 void run_L1_sparse(uint8_t* input, int32_t* output, int bucket){
+    assert(model_loaded());
 
     // 4 int8s at a time, as an int32.
     constexpr int MAX_NNZ_INPUTS = L1_INPUT_SIZE / 4;
@@ -460,14 +298,15 @@ void run_L1_sparse(uint8_t* input, int32_t* output, int bucket){
 //     return reduce1_epi32(result) / 255 + l2_bias[bucket];
 // };
 
-int32_t run_L2(int16_t* clamped_input, int32_t* input, int bucket){
+int32_t run_L2(int32_t* input, int bucket){
+    assert(model_loaded());
+
     int32_t result = 0;
 
     for (int i = 0; i < L1_OUTPUT_SIZE; i++){
-        int16_t c_in = std::clamp(clamped_input[i], (int16_t)0, (int16_t)255);
         int32_t in = input[i];
 
-        result += c_in * l2_weights[bucket * L2_WEIGHTS_SIZE + i];
+        result += std::clamp(in, 0, 255) * l2_weights[bucket * L2_WEIGHTS_SIZE + i];
         result += std::clamp(in * in, 0, 255*255) * l2_weights[bucket * L2_WEIGHTS_SIZE + L1_OUTPUT_SIZE + i] / 255;
     }
 
@@ -475,6 +314,12 @@ int32_t run_L2(int16_t* clamped_input, int32_t* input, int bucket){
 };
 
 int run(Accumulators& accumulators, Color stm, int piece_count, bool trace){
+    assert(model_loaded());
+
+    alignas(64) uint8_t ft_clamped_output[L1_INPUT_SIZE];
+    alignas(64) int32_t l1_output[L1_OUTPUT_SIZE];
+    alignas(64) int16_t l1_clamped_output[L1_OUTPUT_SIZE];
+
     constexpr int pieces_per_bucket = 32 / NUM_OUTPUT_BUCKETS;
     int bucket = (piece_count - 2) / pieces_per_bucket;
 
@@ -497,11 +342,9 @@ int run(Accumulators& accumulators, Color stm, int piece_count, bool trace){
 
     run_L1_sparse(ft_clamped_output, l1_output, bucket);
 
-    crelu32_to_16(l1_output, l1_clamped_output, L1_OUTPUT_SIZE);
-
-    int output = run_L2(l1_clamped_output, l1_output, bucket);
+    int output = run_L2(l1_output, bucket);
 
     return (output * 600) / (64 * 255); // scale is 600
 };
 
-}; // namespace NNUE
+} // namespace NNUE

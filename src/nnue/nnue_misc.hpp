@@ -7,6 +7,21 @@
 
 namespace NNUE_UTILS {
 
+constexpr int lsb(uint32_t bits) {
+    assert(bits != 0);
+    #if __cplusplus >= 202002L
+        return std::countr_zero(bits);
+    #elif defined(__GNUC__)
+        return __builtin_ctzll(bits);
+    #elif defined(_MSC_VER)
+        unsigned long idx;
+        _BitScanForward64(&idx, bits);
+        return static_cast<int>(idx);
+    #else
+        #error "Compiler not supported."
+    #endif
+}
+
 [[maybe_unused]]
 inline void crelu16_to_16(int16_t *input, int16_t *output, int size){ // clamp(0, 255)
 

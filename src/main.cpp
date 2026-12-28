@@ -1,5 +1,6 @@
 #include "uci.hpp"
 #include "datagen.hpp"
+#include "load_nnue.hpp"
 #include <iostream>
 #include <string>
 #include <random>
@@ -12,7 +13,7 @@ int main(int argc, char* argv[]){
 
     if (argc >= 2){
         if (std::string(argv[1]) == "bench"){
-            Benchmark::benchmark_engine(engine, BENCHMARK_DEPTH);
+            Benchmark::benchmark(engine, BENCHMARK_DEPTH);
             return 0;
         }
 
@@ -22,9 +23,9 @@ int main(int argc, char* argv[]){
             std::mt19937 rng(seed);
 
             // silence engine
-            engine.display_uci = false;
+            engine.is_main_thread = false;
             Datagen::genfens(engine, rng, std::stoi(parsed[1]));
-            engine.display_uci = true;
+            engine.is_main_thread = true;
 
             if (argc >= 3 && std::string(argv[2]) == "quit")
                 return 0;
@@ -38,6 +39,6 @@ int main(int argc, char* argv[]){
         running = uci_engine.process_uci_command(input);
     } while (running);
 
-    NNUE::cleanup();
+    tb_free();
     return 0;
 }

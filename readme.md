@@ -10,7 +10,7 @@
 
 
 # Overview
-Bread is a chess engine rated around 3550 elo on the computer chess rating lists.
+Bread is a chess engine rated around 3650 elo on the computer chess rating lists.
 
 It uses minimax search, along with an efficiently updatable neural network trained from zero knowledge using games of self play.
 
@@ -66,7 +66,7 @@ Bread supports the following commands:
 - `bench`: prints the total number of nodes and nodes per second on a series of positions.
 - `bench long`: runs a higher depth benchmark.
 - `bench <depth>`: runs a custom depth benchmark.
-- `bench nn`: prints the speed of the neural network inference
+- `bench nn`: benchmarks the neural network inference speed.
 - `eval`: prints the static evaluation of the position
 
 Bread also has a UCI option called `nonsense`, which makes it bongcloud, underpromote to bishops and knights, as well as print lyrics from "never gonna give you up" during search.

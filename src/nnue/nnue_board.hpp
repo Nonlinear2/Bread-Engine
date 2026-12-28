@@ -10,8 +10,7 @@
 #include "misc.hpp"
 #include "constants.hpp"
 #include "tune.hpp"
-
-using BothModifiedFeatures = std::array<ModifiedFeatures, 2>;
+#include "nnue_features.hpp"
 
 class NnueBoard;
 
@@ -23,6 +22,11 @@ class AllBitboards {
     AllBitboards(const NnueBoard& pos);
 };
 
+struct FinnyEntry {
+    AllBitboards pos;
+    Accumulator acc;
+};
+
 class NnueBoard: public Board {
     public:
 
@@ -31,14 +35,19 @@ class NnueBoard: public Board {
     void synchronize();
 
     bool legal(Move move);
+    bool is_stalemate();
+
+    bool bucket_change(Piece piece, Move move, Color color);
 
     void update_state(Move move, TranspositionTable& tt);
 
     void restore_state(Move move);
 
-    int evaluate(bool trace = false);
+    void refresh_acc(Color color);
 
-    bool is_stalemate();
+    void apply_lazy_updates();
+
+    int evaluate(bool trace = false);
 
     std::pair<Features, Features> get_features();
     Features get_features(Color persp);
@@ -49,12 +58,12 @@ class NnueBoard: public Board {
         Accumulators& push_empty();
         Accumulators& top();
         BothModifiedFeatures& top_update();
-        void clear_top_update();
         void clear_top_update(Color color);
+        void clear_top_update();
         void pop();
-        void apply_lazy_updates();
 
         private:
+        // vectors to be stored on the heap. stack and queued updates are decoupled for contiguous storage of updates.
         std::vector<Accumulators> stack = std::vector<Accumulators>(MAX_PLY + 1);
         std::vector<BothModifiedFeatures> queued_updates = std::vector<BothModifiedFeatures>(MAX_PLY + 1);
         int idx;
@@ -67,9 +76,9 @@ class NnueBoard: public Board {
     private:
 
     // accessed by [bucket][stm][mirrored]
-    std::array<std::array<std::array<std::pair<AllBitboards, Accumulator>, 2>, 2>, NUM_INPUT_BUCKETS> finny_table;
+    std::array<std::array<std::array<FinnyEntry, 2>, 2>, NUM_INPUT_BUCKETS> finny_table;
 
-    void compute_top_update(Move move, Color persp);
+    void compute_top_update(Move move, Color persp, bool refresh);
     std::pair<Features,Features> get_modified_features(
-        Color stm, AllBitboards prev_pos, const NnueBoard& new_pos);
+        Color stm, const AllBitboards& prev_pos, const NnueBoard& new_pos);
 };

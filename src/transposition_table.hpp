@@ -3,7 +3,7 @@
 #include "chess.hpp"
 #include "misc.hpp"
 #include <fstream>
-#include <mutex>
+#include <thread>
 
 
 enum class TFlag: uint8_t {
@@ -77,7 +77,9 @@ class TranspositionTable {
     ~TranspositionTable();
     void info();
 
-    void allocateMB(int new_size);
+    void allocateMB(int new_size, int num_threads = 1);
+
+    TEntry* get_entry(uint64_t zobrist);
 
     Cluster* index(uint64_t hash);
 
@@ -85,7 +87,7 @@ class TranspositionTable {
 
     TTData probe(bool& is_hit, TEntry*& new_entry, uint64_t zobrist, bool pv);
 
-    void clear();
+    void clear(int num_threads = 1);
 
     int hashfull();
 
@@ -98,5 +100,4 @@ class TranspositionTable {
     int age;
     private:
     int size_mb = 0;
-    std::mutex clear_mutex;
 };
