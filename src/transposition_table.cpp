@@ -101,9 +101,7 @@ TTData TranspositionTable::probe(bool& is_hit, TEntry*& new_entry, uint64_t zobr
     for (TEntry& candidate: index(zobrist)->entries){
         if (candidate.flag() == TFlag::NO_FLAG){
             new_entry = &candidate;
-            TTData data = TTData();
-            data.ttpv = pv;
-            return data;
+            return TTData();
         }
 
         if (candidate.zobrist_hash == (uint16_t)zobrist){
@@ -122,9 +120,7 @@ TTData TranspositionTable::probe(bool& is_hit, TEntry*& new_entry, uint64_t zobr
     }
     assert(new_entry != nullptr);
 
-    TTData data = TTData();
-    data.ttpv = pv;
-    return data;
+    return TTData();
 }
 
 void TranspositionTable::clear(int num_threads){
