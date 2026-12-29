@@ -839,7 +839,7 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
         }
     }
 
-    if (!is_valid(max_value)){ // either it is checkmate or the only legal move is the excluded move 
+    if (!is_valid(max_value)){ // either it is checkmate, stalemate, or the only legal move is excluded 
         assert(!root_node);
 
         if (excluded_move != Move::NO_MOVE){
