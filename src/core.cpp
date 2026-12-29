@@ -839,37 +839,38 @@ int Engine::negamax(int depth, int alpha, int beta, Stack* ss, bool cutnode){
         }
     }
 
-    if (!is_valid(max_value)){
+    if (!is_valid(max_value)){ // either it is checkmate or the only legal move is the excluded move 
         assert(!root_node);
-        if (move_gen.tt_move == Move::NO_MOVE && move_gen.empty()){
-            // If board is in check, it is checkmate
-            // if there are no legal moves and it's not check, it is stalemate so eval is 0
-            max_value = pos.inCheck() ? pos_to_root_mate_value(-MATE_VALUE, ply) : 0;
 
-            if (nonsense_stage == Nonsense::TAKE_PIECES
-                && pos.them(engine_color).count() != 1
-                && pos.sideToMove() != engine_color
-                && is_loss(max_value))
-                max_value = TB_VALUE;
+        if (excluded_move != Move::NO_MOVE){
+            assert(move_gen.index() == 1);
 
-            // if it should be checkmate, but there are not only bishops and knights, then say the position is winning
-            if (nonsense_stage == Nonsense::PROMOTE
-                && !Nonsense::only_knight_bishop(pos)
-                && is_loss(max_value)){
-                assert(!Nonsense::is_winning_side(pos));
-                max_value = TB_VALUE;
-            }
-
-            return max_value;
+            // we return a fail low to extend the search by 1
+            return alpha;
         }
 
-        // if the move gen is not empty, the only legal move must be the excluded move
-        assert(excluded_move != Move::NO_MOVE);
-        assert(move_gen.tt_move == excluded_move);
-        assert(move_gen.index() == 1);
+        assert(move_gen.empty());
+        assert(move_gen.tt_move == Move::NO_MOVE || !pos.isLegal(move_gen.tt_move));
+    
+        // If board is in check, it is checkmate
+        // if there are no legal moves and it's not check, it is stalemate so eval is 0
+        max_value = pos.inCheck() ? pos_to_root_mate_value(-MATE_VALUE, ply) : 0;
 
-        // we return a fail low to extend the search by 1
-        return alpha;
+        if (nonsense_stage == Nonsense::TAKE_PIECES
+            && pos.them(engine_color).count() != 1
+            && pos.sideToMove() != engine_color
+            && is_loss(max_value))
+            max_value = TB_VALUE;
+
+        // if it should be checkmate, but there are not only bishops and knights, then say the position is winning
+        if (nonsense_stage == Nonsense::PROMOTE
+            && !Nonsense::only_knight_bishop(pos)
+            && is_loss(max_value)){
+            assert(!Nonsense::is_winning_side(pos));
+            max_value = TB_VALUE;
+        }
+
+        return max_value;
     }
 
     if (max_value <= initial_alpha && !(ss - 1)->curr_move_capture){
