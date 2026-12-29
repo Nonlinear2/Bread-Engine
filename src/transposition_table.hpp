@@ -47,6 +47,7 @@ struct TTData {
     bool ttpv               = false;
 
     TTData(){};
+    TTData(bool pv): ttpv(pv) {};
 
     TTData(TEntry* entry, bool pv):
             value(entry->value),

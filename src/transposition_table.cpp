@@ -118,7 +118,7 @@ TTData TranspositionTable::probe(bool& is_hit, uint64_t zobrist, bool pv){
     if (is_hit)
         return TTData(entry, pv);
     else
-        return TTData();
+        return TTData(pv);
 }
 
 void TranspositionTable::clear(int num_threads){
