@@ -177,7 +177,7 @@ void TEntry::store(uint64_t zobrist, int value, int static_eval, int depth,
     if ((depth != DEPTH_QSEARCH && flag == TFlag::EXACT)
         || this->zobrist_hash != (uint16_t)zobrist
         || age != this->age()
-        || depth > this->depth - 2 - 2*ttpv) // this will be true if the old entry is empty
+        || depth > this->depth - 1 - 2*ttpv) // this will be true if the old entry is empty
     {
         this->zobrist_hash = (uint16_t)zobrist;
         this->value = value;
