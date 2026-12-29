@@ -34,7 +34,6 @@ class NnueBoard: public Board {
 
     void synchronize();
 
-    bool legal(Move move);
     bool is_stalemate();
 
     bool bucket_change(Piece piece, Move move, Color color);

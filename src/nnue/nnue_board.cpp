@@ -46,17 +46,6 @@ void NnueBoard::synchronize(){
                 finny_table[bucket][color][mirrored] = FinnyEntry(empty_pos, empty_acc);
 }
 
-bool NnueBoard::legal(Move move){
-    Piece piece = at(move.from());
-    if (piece.color() != sideToMove())
-        return false;
-
-    Movelist legal;
-    movegen::legalmoves(legal, *this, 1 << piece.type());
-
-    return std::find(legal.begin(), legal.end(), move) != legal.end();
-}
-
 bool NnueBoard::is_stalemate(){
     Movelist movelist;
     movegen::legalmoves(movelist, *this);
@@ -143,7 +132,7 @@ std::pair<Features, Features> NnueBoard::get_features(){
 // this function must be called before pushing the move
 void NnueBoard::compute_top_update(Move move, Color persp, bool refresh){
     assert(move != Move::NO_MOVE);
-    assert(legal(move));
+    assert(isLegal(move));
 
     if (refresh){
         accumulators_stack.top_update()[persp] = ModifiedFeatures::refresh();
