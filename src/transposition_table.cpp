@@ -110,8 +110,7 @@ TTData TranspositionTable::probe(bool& is_hit, TEntry*& new_entry, uint64_t zobr
             return TTData(new_entry, pv);
         }
 
-        int relative_age = (MAX_AGE + age - candidate.age()) % MAX_AGE;
-        int candidate_value = candidate.depth - 4*relative_age;
+        int candidate_value = candidate.depth;
 
         if (candidate_value <= worst_value){
             worst_value = candidate_value;
@@ -177,7 +176,7 @@ void TEntry::store(uint64_t zobrist, int value, int static_eval, int depth,
     if ((depth != DEPTH_QSEARCH && flag == TFlag::EXACT)
         || this->zobrist_hash != (uint16_t)zobrist
         || age != this->age()
-        || depth > this->depth - 3 - 2*ttpv) // this will be true if the old entry is empty
+        || depth > this->depth - 1 - 2*ttpv) // this will be true if the old entry is empty
     {
         this->zobrist_hash = (uint16_t)zobrist;
         this->value = value;
