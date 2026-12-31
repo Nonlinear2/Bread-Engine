@@ -100,7 +100,7 @@ void TranspositionTable::store(uint64_t zobrist, int value, int static_eval, int
         (depth != DEPTH_QSEARCH && flag == TFlag::EXACT))
     {
         // add move if the old entry didn't hold the same position or if the new move is better
-        if (entry->zobrist_hash != zobrist || move != Move::NO_MOVE)
+        if (((entry->zobrist_hash >> 50) != (zobrist >> 50)) || move != Move::NO_MOVE)
             entry->move = move.move();
 
         entry->zobrist_hash = zobrist;
@@ -113,7 +113,7 @@ void TranspositionTable::store(uint64_t zobrist, int value, int static_eval, int
 
 TTData TranspositionTable::probe(bool& is_hit, uint64_t zobrist, bool pv){
     TEntry* entry = get_entry(zobrist);
-    is_hit = (entry->zobrist_hash == zobrist);
+    is_hit = (entry->zobrist_hash >> 48) == (zobrist >> 48);
 
     if (is_hit)
         return TTData(entry, pv);
