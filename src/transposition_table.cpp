@@ -80,6 +80,7 @@ void TranspositionTable::allocateMB(int new_size, int num_threads){
     clear(num_threads);
 }
 
+// https://lemire.me/blog/2016/06/27/a-fast-alternative-to-the-modulo-reduction/
 Cluster* TranspositionTable::index(uint64_t hash){
     return &clusters[
         static_cast<std::uint64_t>((static_cast<unsigned __int128>(hash) * static_cast<unsigned __int128>(num_clusters)) >> 64)
@@ -171,7 +172,6 @@ void TEntry::store(uint64_t zobrist, int value, int static_eval, int depth,
     // - the new depth is greater than the old depth
     // - the new depth is nonzero and an exact entry
     if ((depth != DEPTH_QSEARCH && flag == TFlag::EXACT)
-        || this->zobrist_hash != (uint16_t)zobrist
         || age != this->age()
         || depth > this->depth - 1 - 2*ttpv) // this will be true if the old entry is empty
     {
